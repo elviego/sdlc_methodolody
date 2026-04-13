@@ -412,105 +412,170 @@ ul.cl li,ol.cl li{margin-bottom:5px;font-size:13px;line-height:1.6}
 <table class="dt">
   <thead><tr><th>REQ-ID</th><th>Title</th><th>EARS Statement (summary)</th><th>Priority</th><th>Status</th><th>Linked US</th></tr></thead>
   <tbody>
-    <tr><td><code>FR-001</code></td><td>[Title]</td><td>WHEN [trigger], the system <span class="kshall">SHALL</span> [action].</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-001</code></td></tr>
-    <tr><td><code>FR-002</code></td><td>[Title]</td><td>WHILE [state], the system <span class="kshall">SHALL</span> [action].</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-002</code></td></tr>
+    <tr><td><code>FR-001</code></td><td>User Authentication — Login</td><td>WHEN a registered user submits valid credentials, the system <span class="kshall">SHALL</span> authenticate the user and issue a signed JWT access token valid for 60 minutes.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-101</code></td></tr>
+    <tr><td><code>FR-002</code></td><td>Password Reset — Self-Service</td><td>WHEN a user requests a password reset, the system <span class="kshall">SHALL</span> send a one-time cryptographically secure reset link to the user's registered email within 60 seconds.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-102</code></td></tr>
     <tr><td><code>FR-003</code></td><td>[Title]</td><td>The system <span class="kshall">SHALL</span> [always-on behaviour].</td><td><span class="badge bmed">Medium</span></td><td><span class="badge bdraft">Draft</span></td><td>—</td></tr>
-    <tr><td><code>FR-004</code></td><td>[Title]</td><td>IF [error condition], THEN the system <span class="kshall">SHALL</span> [response].</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-003</code></td></tr>
+    <tr><td><code>FR-004</code></td><td>[Title]</td><td>IF [error condition], THEN the system <span class="kshall">SHALL</span> [response].</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-103</code></td></tr>
   </tbody>
 </table>
 
 <h2 class="sh2" id="s3-2">3.2 Functional Requirement Cards</h2>
 
-<!-- FR-001 card -->
+<!-- FR-001 card — EXAMPLE: User Authentication / Login -->
 <div class="rc">
   <div class="rc-hd">
     <span class="rid">FR-001</span>
-    <span class="rt">[Short Descriptive Title]</span>
+    <span class="rt">User Authentication — Login</span>
     <span class="badge bhigh">High</span>
-    <span class="badge bdraft">Draft</span>
+    <span class="badge" style="background:#0D6EFD;color:#fff">Approved</span>
   </div>
   <div class="rc-bd">
     <div class="rc-lbl">EARS Statement</div>
-    <div class="rc-val"><span class="kw">WHEN</span> [trigger or event], the system <span class="kshall">SHALL</span> [action and outcome].</div>
+    <div class="rc-val"><span class="kw">WHEN</span> a registered user submits valid credentials (email address + password), the system <span class="kshall">SHALL</span> authenticate the user, create a server-side session, and return a signed JWT access token (expiry: 60 min) and a refresh token (expiry: 30 days).</div>
     <div class="rc-lbl">Feature / Module</div>
-    <div class="rc-val">[Feature area, e.g., User Management]</div>
+    <div class="rc-val">Authentication &amp; Identity — <code>/auth/login</code></div>
     <div class="rc-lbl">Source</div>
-    <div class="rc-val">[Stakeholder / Business Rule / Regulation reference]</div>
+    <div class="rc-val">Business Rule BR-AUTH-01 · OWASP ASVS v4 §2.2 (Authentication) · Stakeholder: Head of Product</div>
     <div class="rc-lbl">Owner</div>
-    <div class="rc-val">[Product Owner or BA name]</div>
+    <div class="rc-val">Product Owner — Authentication Squad</div>
     <div class="rc-lbl">Preconditions</div>
-    <div class="rc-val">[State or conditions that must be true before this requirement applies]</div>
+    <div class="rc-val">
+      User account exists in the system and is in <strong>Active</strong> status. Email address has been verified. Account is not locked (failed-attempt counter &lt; 5).
+    </div>
     <div class="rc-lbl">Primary Flow</div>
     <div class="rc-val">
       <ol class="cl" style="margin-left:18px">
-        <li>[Step 1 — describe the first action]</li>
-        <li>[Step 2 — describe the next action]</li>
-        <li>[Step 3 — describe the outcome]</li>
+        <li>User navigates to <code>/login</code> and submits email + password via the login form (HTTPS POST to <code>/api/v1/auth/login</code>).</li>
+        <li>System looks up the account by email; verifies the submitted password against the stored bcrypt hash (cost factor ≥ 12).</li>
+        <li>System generates a signed JWT access token (HS256, 60-min TTL) and a refresh token (UUID v4, stored server-side, 30-day TTL).</li>
+        <li>System returns HTTP 200 with JSON payload: <code>{ accessToken, refreshToken, expiresIn }</code>.</li>
+        <li>Client stores tokens (access token in memory; refresh token in HttpOnly cookie) and redirects user to <code>/dashboard</code>.</li>
+        <li>System resets the failed-attempt counter for that account to 0.</li>
       </ol>
     </div>
     <div class="rc-lbl">Alternative Flows</div>
-    <div class="rc-val">[Edge cases, error conditions, or alternative paths]</div>
+    <div class="rc-val">
+      <strong>A1 — Invalid credentials:</strong> System returns HTTP 401 with a generic error message ("Invalid email or password") and increments the failed-attempt counter. No disclosure of whether the email exists.<br><br>
+      <strong>A2 — Account locked (≥ 5 failed attempts):</strong> System returns HTTP 423 ("Account temporarily locked") and triggers an unlock email to the registered address. Login is blocked for 15 minutes.<br><br>
+      <strong>A3 — MFA enabled:</strong> After successful password validation, system returns HTTP 202 with a challenge token; MFA verification is handled by FR-003 before a full session is issued.<br><br>
+      <strong>A4 — Unverified email:</strong> System returns HTTP 403 with message "Please verify your email address" and resends the verification email.
+    </div>
     <div class="rc-lbl">Acceptance Criteria</div>
     <div class="rc-val">
       <div class="bdd">
-        <div class="sc">Scenario 1 — Happy path</div>
-        <div class="gv">GIVEN  [initial context / precondition]</div>
-        <div class="wh">WHEN   [action or event]</div>
-        <div class="th">THEN   [expected measurable outcome]</div>
-        <div class="an">AND    [additional outcome if needed]</div>
+        <div class="sc">Scenario 1 — Successful login with valid credentials</div>
+        <div class="gv">GIVEN  a registered user with a verified, active account and correct credentials</div>
+        <div class="wh">WHEN   the user submits the login form via POST /api/v1/auth/login</div>
+        <div class="th">THEN   the system SHALL return HTTP 200 with a signed JWT access token and refresh token</div>
+        <div class="an">AND    the access token SHALL expire in exactly 60 minutes from issuance</div>
+        <div class="an">AND    the user SHALL be redirected to /dashboard</div>
       </div>
       <div class="bdd bdd-err" style="margin-top:6px">
-        <div class="sc">Scenario 2 — Error / edge case</div>
-        <div class="gv">GIVEN  [condition leading to error]</div>
-        <div class="wh">WHEN   [action or event]</div>
-        <div class="th">THEN   [system response / error handling]</div>
+        <div class="sc">Scenario 2 — Invalid password (account not yet locked)</div>
+        <div class="gv">GIVEN  a registered user who submits an incorrect password (failed-attempt count &lt; 5)</div>
+        <div class="wh">WHEN   the login form is submitted</div>
+        <div class="th">THEN   the system SHALL return HTTP 401 with message "Invalid email or password"</div>
+        <div class="an">AND    the failed-attempt counter for that account SHALL be incremented by 1</div>
+        <div class="an">AND    no session or token SHALL be issued</div>
+      </div>
+      <div class="bdd bdd-err" style="margin-top:6px">
+        <div class="sc">Scenario 3 — Account locked after 5 consecutive failures</div>
+        <div class="gv">GIVEN  an account with exactly 5 consecutive failed login attempts</div>
+        <div class="wh">WHEN   a 6th login attempt is made (correct or incorrect credentials)</div>
+        <div class="th">THEN   the system SHALL return HTTP 423 and block all login attempts for 15 minutes</div>
+        <div class="an">AND    the system SHALL send an account-lock notification email to the registered address</div>
       </div>
     </div>
     <div class="rc-lbl">Related Requirements</div>
-    <div class="rc-val"><code>NFR-SEC-xxx</code> &nbsp; <code>NFR-PERF-xxx</code> &nbsp; <code>US-xxx</code></div>
+    <div class="rc-val"><code>NFR-SEC-001</code> (password hashing) &nbsp; <code>NFR-SEC-002</code> (brute-force protection) &nbsp; <code>NFR-PERF-001</code> (login latency &lt; 500 ms p95) &nbsp; <code>NFR-OBS-002</code> (auth event logging) &nbsp; <code>US-101</code></div>
     <div class="rc-lbl">Tags</div>
-    <div class="rc-val"><span class="chip">[tag]</span> <span class="chip">[tag]</span> <span class="chip">[tag]</span></div>
+    <div class="rc-val"><span class="chip">authentication</span> <span class="chip">security</span> <span class="chip">jwt</span> <span class="chip">session</span> <span class="chip">critical-path</span></div>
     <div class="rc-lbl">Linked Tests</div>
-    <div class="rc-val">[TC-xxx — filled during test planning]</div>
+    <div class="rc-val"><code>TC-AUTH-001</code> (happy path) &nbsp; <code>TC-AUTH-002</code> (invalid password) &nbsp; <code>TC-AUTH-003</code> (account lockout) &nbsp; <code>TC-AUTH-004</code> (token expiry)</div>
     <div class="rc-lbl">Version / Dates</div>
-    <div class="rc-val">v1.0 &nbsp;·&nbsp; Created: [Date] &nbsp;·&nbsp; Modified: [Date]</div>
+    <div class="rc-val">v1.0 &nbsp;·&nbsp; Created: 2026-04-13 &nbsp;·&nbsp; Modified: 2026-04-13</div>
   </div>
 </div>
 
-<!-- FR-002 card (template duplicate) -->
+<!-- FR-002 card — EXAMPLE: Password Reset (Self-Service) -->
 <div class="rc">
   <div class="rc-hd">
     <span class="rid">FR-002</span>
-    <span class="rt">[Short Descriptive Title]</span>
+    <span class="rt">Password Reset — Self-Service</span>
     <span class="badge bhigh">High</span>
-    <span class="badge bdraft">Draft</span>
+    <span class="badge" style="background:#0D6EFD;color:#fff">Approved</span>
   </div>
   <div class="rc-bd">
     <div class="rc-lbl">EARS Statement</div>
-    <div class="rc-val"><span class="kw">WHILE</span> [state or condition], the system <span class="kshall">SHALL</span> [action].</div>
-    <div class="rc-lbl">Feature / Module</div><div class="rc-val">[Feature area]</div>
-    <div class="rc-lbl">Source</div><div class="rc-val">[Source]</div>
-    <div class="rc-lbl">Owner</div><div class="rc-val">[Owner]</div>
-    <div class="rc-lbl">Preconditions</div><div class="rc-val">[Preconditions]</div>
+    <div class="rc-val"><span class="kw">WHEN</span> a user submits a password reset request for a registered email address, the system <span class="kshall">SHALL</span> generate a cryptographically random one-time reset token and send a reset link to that email address within 60 seconds. The reset link <span class="kshall">SHALL</span> expire after 30 minutes and be invalidated upon first use.</div>
+    <div class="rc-lbl">Feature / Module</div>
+    <div class="rc-val">Authentication &amp; Identity — <code>/auth/password-reset</code></div>
+    <div class="rc-lbl">Source</div>
+    <div class="rc-val">Business Rule BR-AUTH-02 · OWASP ASVS v4 §2.5 (Credential Recovery) · GDPR Art. 32 (data access security) · Stakeholder: Head of Product</div>
+    <div class="rc-lbl">Owner</div>
+    <div class="rc-val">Product Owner — Authentication Squad</div>
+    <div class="rc-lbl">Preconditions</div>
+    <div class="rc-val">
+      The email notification service (SMTP / transactional email provider) is operational. The user has access to their registered email inbox. Rate limiting: maximum 3 reset requests per email address per 60-minute window.
+    </div>
     <div class="rc-lbl">Primary Flow</div>
-    <div class="rc-val"><ol class="cl" style="margin-left:18px"><li>[Step 1]</li><li>[Step 2]</li><li>[Step 3]</li></ol></div>
-    <div class="rc-lbl">Alternative Flows</div><div class="rc-val">[Alternative flows]</div>
+    <div class="rc-val">
+      <ol class="cl" style="margin-left:18px">
+        <li>User navigates to <code>/forgot-password</code> and submits their email address (POST <code>/api/v1/auth/password-reset/request</code>).</li>
+        <li>System looks up the email; if found, generates a cryptographically random 256-bit token (using a CSPRNG) and stores a bcrypt hash of the token alongside an expiry timestamp (now + 30 min) in the <code>password_reset_tokens</code> table.</li>
+        <li>System sends a transactional email containing the reset URL: <code>https://[domain]/reset-password?token=[raw-token]</code>. Email delivery must complete within 60 seconds of the request.</li>
+        <li>System returns HTTP 200 with a generic success message regardless of whether the email exists (prevents user enumeration).</li>
+        <li>User clicks the reset link; system validates the raw token against the stored hash and checks the expiry timestamp.</li>
+        <li>System renders the password update form. User submits a new password (minimum 12 characters, ≥ 1 uppercase, ≥ 1 digit, ≥ 1 special character).</li>
+        <li>System updates the stored bcrypt hash (cost factor ≥ 12), invalidates the reset token, invalidates all existing sessions for that account, and returns HTTP 200. User is redirected to <code>/login</code>.</li>
+      </ol>
+    </div>
+    <div class="rc-lbl">Alternative Flows</div>
+    <div class="rc-val">
+      <strong>A1 — Unregistered email address:</strong> System returns HTTP 200 with the same generic success message. No email is sent. No disclosure that the account does not exist (prevents email enumeration).<br><br>
+      <strong>A2 — Expired reset token:</strong> System returns HTTP 410 ("Reset link has expired"). User is prompted to request a new reset link.<br><br>
+      <strong>A3 — Token already used:</strong> System returns HTTP 410 ("Reset link has already been used"). Each token is single-use only.<br><br>
+      <strong>A4 — Rate limit exceeded:</strong> More than 3 reset requests for the same email within 60 minutes. System returns HTTP 429 and suppresses further emails until the window resets.<br><br>
+      <strong>A5 — Email delivery failure:</strong> System queues the email for retry (max 3 attempts, 5-second backoff); if all retries fail, logs an error event tagged <code>NFR-OBS-002</code> and returns an internal error to a dead-letter queue for ops review.
+    </div>
     <div class="rc-lbl">Acceptance Criteria</div>
     <div class="rc-val">
       <div class="bdd">
-        <div class="sc">Scenario 1 — Happy path</div>
-        <div class="gv">GIVEN  [context]</div>
-        <div class="wh">WHEN   [action]</div>
-        <div class="th">THEN   [outcome]</div>
+        <div class="sc">Scenario 1 — Successful reset request for a registered email</div>
+        <div class="gv">GIVEN  a registered user whose account is in Active status</div>
+        <div class="wh">WHEN   the user submits their email to POST /api/v1/auth/password-reset/request</div>
+        <div class="th">THEN   the system SHALL return HTTP 200 within 500 ms with a generic success message</div>
+        <div class="an">AND    the system SHALL deliver the reset email within 60 seconds of the request</div>
+        <div class="an">AND    the reset link SHALL be valid for exactly 30 minutes from generation</div>
+        <div class="an">AND    the link SHALL be invalidated after first successful use</div>
+      </div>
+      <div class="bdd bdd-err" style="margin-top:6px">
+        <div class="sc">Scenario 2 — Reset request for an unregistered email (no enumeration)</div>
+        <div class="gv">GIVEN  an email address that is not registered in the system</div>
+        <div class="wh">WHEN   the user submits that email to the password reset form</div>
+        <div class="th">THEN   the system SHALL return HTTP 200 with the same generic success message as Scenario 1</div>
+        <div class="an">AND    the system SHALL NOT send any email</div>
+        <div class="an">AND    the response time SHALL be indistinguishable from a valid-email response (no timing oracle)</div>
+      </div>
+      <div class="bdd bdd-err" style="margin-top:6px">
+        <div class="sc">Scenario 3 — Expired or already-used reset token</div>
+        <div class="gv">GIVEN  a reset token that has either expired (>30 min) or been used once already</div>
+        <div class="wh">WHEN   the user clicks the reset link containing that token</div>
+        <div class="th">THEN   the system SHALL return HTTP 410 and display an appropriate error message</div>
+        <div class="an">AND    the system SHALL NOT allow a password change with that token</div>
       </div>
     </div>
-    <div class="rc-lbl">Related Requirements</div><div class="rc-val"><code>NFR-xxx</code> &nbsp; <code>US-xxx</code></div>
-    <div class="rc-lbl">Tags</div><div class="rc-val"><span class="chip">[tag]</span></div>
-    <div class="rc-lbl">Linked Tests</div><div class="rc-val">[TC-xxx]</div>
-    <div class="rc-lbl">Version / Dates</div><div class="rc-val">v1.0 &nbsp;·&nbsp; Created: [Date] &nbsp;·&nbsp; Modified: [Date]</div>
+    <div class="rc-lbl">Related Requirements</div>
+    <div class="rc-val"><code>NFR-SEC-001</code> (bcrypt hashing) &nbsp; <code>NFR-SEC-003</code> (CSPRNG token generation) &nbsp; <code>NFR-SEC-004</code> (no user enumeration) &nbsp; <code>NFR-PERF-001</code> (response &lt; 500 ms p95) &nbsp; <code>NFR-OBS-002</code> (auth event logging) &nbsp; <code>US-102</code></div>
+    <div class="rc-lbl">Tags</div>
+    <div class="rc-val"><span class="chip">authentication</span> <span class="chip">security</span> <span class="chip">password</span> <span class="chip">email</span> <span class="chip">owasp</span> <span class="chip">gdpr</span></div>
+    <div class="rc-lbl">Linked Tests</div>
+    <div class="rc-val"><code>TC-AUTH-010</code> (happy path) &nbsp; <code>TC-AUTH-011</code> (unregistered email) &nbsp; <code>TC-AUTH-012</code> (expired token) &nbsp; <code>TC-AUTH-013</code> (rate limit) &nbsp; <code>TC-AUTH-014</code> (no enumeration timing)</div>
+    <div class="rc-lbl">Version / Dates</div>
+    <div class="rc-val">v1.0 &nbsp;·&nbsp; Created: 2026-04-13 &nbsp;·&nbsp; Modified: 2026-04-13</div>
   </div>
 </div>
-<p style="color:var(--g600);font-style:italic;font-size:12px">[ Duplicate the card above for each additional functional requirement ]</p>
+<p style="color:var(--g600);font-style:italic;font-size:12px">[ Duplicate a card above for each additional functional requirement — replace placeholder text with your project-specific content ]</p>
 
 <!-- ─────────────────────── SECTION 4 ────────────────────────────────── -->
 <h1 class="sh" id="s4">4. Non-Functional Requirements</h1>
