@@ -412,8 +412,8 @@ ul.cl li,ol.cl li{margin-bottom:5px;font-size:13px;line-height:1.6}
 <table class="dt">
   <thead><tr><th>REQ-ID</th><th>Title</th><th>EARS Statement (summary)</th><th>Priority</th><th>Status</th><th>Linked US</th></tr></thead>
   <tbody>
-    <tr><td><code>FR-001</code></td><td>User Authentication — Login</td><td>WHEN a registered user submits valid credentials, the system <span class="kshall">SHALL</span> authenticate the user and issue a signed JWT access token valid for 60 minutes.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-101</code></td></tr>
-    <tr><td><code>FR-002</code></td><td>Password Reset — Self-Service</td><td>WHEN a user requests a password reset, the system <span class="kshall">SHALL</span> send a one-time cryptographically secure reset link to the user's registered email within 60 seconds.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-102</code></td></tr>
+    <tr><td><code>FR-001</code></td><td>Update User Profile</td><td>WHEN an authenticated user submits a profile update request, the system <span class="kshall">SHALL</span> validate the input, persist the changes, and emit an audit log event.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-101</code></td></tr>
+    <tr><td><code>FR-002</code></td><td>Manage Product Catalogue Entry</td><td>WHEN an authorised administrator submits a create or update request for a product record, the system <span class="kshall">SHALL</span> validate all fields, persist the record, invalidate related cache, and publish a domain event.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-102</code></td></tr>
     <tr><td><code>FR-003</code></td><td>[Title]</td><td>The system <span class="kshall">SHALL</span> [always-on behaviour].</td><td><span class="badge bmed">Medium</span></td><td><span class="badge bdraft">Draft</span></td><td>—</td></tr>
     <tr><td><code>FR-004</code></td><td>[Title]</td><td>IF [error condition], THEN the system <span class="kshall">SHALL</span> [response].</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-103</code></td></tr>
   </tbody>
@@ -421,156 +421,161 @@ ul.cl li,ol.cl li{margin-bottom:5px;font-size:13px;line-height:1.6}
 
 <h2 class="sh2" id="s3-2">3.2 Functional Requirement Cards</h2>
 
-<!-- FR-001 card — EXAMPLE: User Authentication / Login -->
+<!-- FR-001 card — EXAMPLE: Update User Profile -->
 <div class="rc">
   <div class="rc-hd">
     <span class="rid">FR-001</span>
-    <span class="rt">User Authentication — Login</span>
+    <span class="rt">Update User Profile</span>
     <span class="badge bhigh">High</span>
     <span class="badge" style="background:#0D6EFD;color:#fff">Approved</span>
   </div>
   <div class="rc-bd">
     <div class="rc-lbl">EARS Statement</div>
-    <div class="rc-val"><span class="kw">WHEN</span> a registered user submits valid credentials (email address + password), the system <span class="kshall">SHALL</span> authenticate the user, create a server-side session, and return a signed JWT access token (expiry: 60 min) and a refresh token (expiry: 30 days).</div>
+    <div class="rc-val"><span class="kw">WHEN</span> an authenticated user submits a profile update request containing one or more editable fields (display name, phone number, date of birth, preferred language, notification preferences), the system <span class="kshall">SHALL</span> validate each field, persist the changes to the user record, write an audit log entry recording what changed and who changed it, and return the updated profile object.</div>
     <div class="rc-lbl">Feature / Module</div>
-    <div class="rc-val">Authentication &amp; Identity — <code>/auth/login</code></div>
+    <div class="rc-val">User Management — <code>PATCH /api/v1/users/{userId}/profile</code></div>
     <div class="rc-lbl">Source</div>
-    <div class="rc-val">Business Rule BR-AUTH-01 · OWASP ASVS v4 §2.2 (Authentication) · Stakeholder: Head of Product</div>
+    <div class="rc-val">Business Rule BR-USER-04 · GDPR Art. 16 (right to rectification) · Stakeholder: Head of Product / DPO</div>
     <div class="rc-lbl">Owner</div>
-    <div class="rc-val">Product Owner — Authentication Squad</div>
+    <div class="rc-val">Product Owner — User Experience Squad</div>
     <div class="rc-lbl">Preconditions</div>
     <div class="rc-val">
-      User account exists in the system and is in <strong>Active</strong> status. Email address has been verified. Account is not locked (failed-attempt counter &lt; 5).
+      The requesting user is authenticated (valid session / JWT). The <code>{userId}</code> in the path matches the authenticated user's own ID, <strong>or</strong> the requester holds the <code>admin:users:write</code> permission. The user account is in <strong>Active</strong> status.
     </div>
     <div class="rc-lbl">Primary Flow</div>
     <div class="rc-val">
       <ol class="cl" style="margin-left:18px">
-        <li>User navigates to <code>/login</code> and submits email + password via the login form (HTTPS POST to <code>/api/v1/auth/login</code>).</li>
-        <li>System looks up the account by email; verifies the submitted password against the stored bcrypt hash (cost factor ≥ 12).</li>
-        <li>System generates a signed JWT access token (HS256, 60-min TTL) and a refresh token (UUID v4, stored server-side, 30-day TTL).</li>
-        <li>System returns HTTP 200 with JSON payload: <code>{ accessToken, refreshToken, expiresIn }</code>.</li>
-        <li>Client stores tokens (access token in memory; refresh token in HttpOnly cookie) and redirects user to <code>/dashboard</code>.</li>
-        <li>System resets the failed-attempt counter for that account to 0.</li>
+        <li>Client sends <code>PATCH /api/v1/users/{userId}/profile</code> with a JSON body containing only the fields to update (partial update semantics — unchanged fields are omitted).</li>
+        <li>System authenticates the JWT and verifies the caller is the account owner or holds <code>admin:users:write</code>; returns HTTP 403 otherwise.</li>
+        <li>System validates each submitted field against its rule set (see Alternative Flows A1). Invalid fields cause an immediate HTTP 422 with a structured error body listing each failed field and the reason.</li>
+        <li>System reads the current user record and applies an optimistic lock check using the <code>version</code> field included in the request. If the version does not match the stored value, returns HTTP 409 (conflict).</li>
+        <li>System persists the updated fields and increments the <code>version</code> counter on the user record atomically.</li>
+        <li>System writes an audit log entry to the <code>user_audit_log</code> table containing: <code>userId</code>, <code>changedBy</code>, <code>timestamp</code> (ISO 8601), <code>changedFields</code> (array of field names), <code>previousValues</code> (masked for PII where applicable), <code>newValues</code>.</li>
+        <li>System returns HTTP 200 with the full updated profile object (fields masked per data-classification rules).</li>
       </ol>
     </div>
     <div class="rc-lbl">Alternative Flows</div>
     <div class="rc-val">
-      <strong>A1 — Invalid credentials:</strong> System returns HTTP 401 with a generic error message ("Invalid email or password") and increments the failed-attempt counter. No disclosure of whether the email exists.<br><br>
-      <strong>A2 — Account locked (≥ 5 failed attempts):</strong> System returns HTTP 423 ("Account temporarily locked") and triggers an unlock email to the registered address. Login is blocked for 15 minutes.<br><br>
-      <strong>A3 — MFA enabled:</strong> After successful password validation, system returns HTTP 202 with a challenge token; MFA verification is handled by FR-003 before a full session is issued.<br><br>
-      <strong>A4 — Unverified email:</strong> System returns HTTP 403 with message "Please verify your email address" and resends the verification email.
+      <strong>A1 — Validation failure:</strong> Field-level rules: <code>displayName</code> 2–80 characters, no control characters; <code>phone</code> E.164 format; <code>dateOfBirth</code> ISO 8601, user must be ≥ 13 years old; <code>preferredLanguage</code> valid BCP 47 tag. System returns HTTP 422 with body <code>{ errors: [{ field, code, message }] }</code>.<br><br>
+      <strong>A2 — Optimistic lock conflict:</strong> Another process updated the record between the client's read and this write. System returns HTTP 409 with message "Profile was modified by another request — please reload and retry." Client must re-fetch the latest version before retrying.<br><br>
+      <strong>A3 — Email change requested:</strong> Changing the email address is handled by a dedicated verification flow (FR-005) and is rejected here with HTTP 400 ("Email changes require identity verification — see /api/v1/users/{userId}/email-change").<br><br>
+      <strong>A4 — No fields changed:</strong> If the submitted values are identical to current stored values, system returns HTTP 200 with the current profile (idempotent), no audit entry is written, and no version increment occurs.<br><br>
+      <strong>A5 — Admin updating another user:</strong> Same flow, but <code>changedBy</code> in the audit log is set to the admin's <code>userId</code>, not the profile owner's ID.
     </div>
     <div class="rc-lbl">Acceptance Criteria</div>
     <div class="rc-val">
       <div class="bdd">
-        <div class="sc">Scenario 1 — Successful login with valid credentials</div>
-        <div class="gv">GIVEN  a registered user with a verified, active account and correct credentials</div>
-        <div class="wh">WHEN   the user submits the login form via POST /api/v1/auth/login</div>
-        <div class="th">THEN   the system SHALL return HTTP 200 with a signed JWT access token and refresh token</div>
-        <div class="an">AND    the access token SHALL expire in exactly 60 minutes from issuance</div>
-        <div class="an">AND    the user SHALL be redirected to /dashboard</div>
+        <div class="sc">Scenario 1 — Successful partial profile update</div>
+        <div class="gv">GIVEN  an authenticated user with an Active account who submits a valid PATCH request updating their display name and phone number</div>
+        <div class="wh">WHEN   PATCH /api/v1/users/{userId}/profile is called with { "displayName": "Alice Smith", "phone": "+15550001234" }</div>
+        <div class="th">THEN   the system SHALL return HTTP 200 with the updated profile object reflecting the new values</div>
+        <div class="an">AND    the system SHALL write an audit log entry recording displayName and phone as changedFields</div>
+        <div class="an">AND    the user record's version counter SHALL be incremented by 1</div>
+        <div class="an">AND    fields not included in the request SHALL remain unchanged</div>
       </div>
       <div class="bdd bdd-err" style="margin-top:6px">
-        <div class="sc">Scenario 2 — Invalid password (account not yet locked)</div>
-        <div class="gv">GIVEN  a registered user who submits an incorrect password (failed-attempt count &lt; 5)</div>
-        <div class="wh">WHEN   the login form is submitted</div>
-        <div class="th">THEN   the system SHALL return HTTP 401 with message "Invalid email or password"</div>
-        <div class="an">AND    the failed-attempt counter for that account SHALL be incremented by 1</div>
-        <div class="an">AND    no session or token SHALL be issued</div>
+        <div class="sc">Scenario 2 — Validation failure on an invalid field value</div>
+        <div class="gv">GIVEN  an authenticated user who submits a PATCH request with an invalid phone number ("not-a-phone")</div>
+        <div class="wh">WHEN   the request is processed</div>
+        <div class="th">THEN   the system SHALL return HTTP 422 with an error body containing { field: "phone", code: "INVALID_E164", message: "Must be a valid E.164 phone number" }</div>
+        <div class="an">AND    no changes SHALL be persisted to the user record</div>
+        <div class="an">AND    no audit log entry SHALL be written</div>
       </div>
       <div class="bdd bdd-err" style="margin-top:6px">
-        <div class="sc">Scenario 3 — Account locked after 5 consecutive failures</div>
-        <div class="gv">GIVEN  an account with exactly 5 consecutive failed login attempts</div>
-        <div class="wh">WHEN   a 6th login attempt is made (correct or incorrect credentials)</div>
-        <div class="th">THEN   the system SHALL return HTTP 423 and block all login attempts for 15 minutes</div>
-        <div class="an">AND    the system SHALL send an account-lock notification email to the registered address</div>
+        <div class="sc">Scenario 3 — Optimistic lock conflict</div>
+        <div class="gv">GIVEN  two concurrent clients that both read the user profile at version 5 and both attempt to PATCH it simultaneously</div>
+        <div class="wh">WHEN   the second write arrives after the first has already incremented the version to 6</div>
+        <div class="th">THEN   the system SHALL return HTTP 409 to the second client with message "Profile was modified by another request — please reload and retry"</div>
+        <div class="an">AND    the first client's update SHALL remain intact in the database</div>
       </div>
     </div>
     <div class="rc-lbl">Related Requirements</div>
-    <div class="rc-val"><code>NFR-SEC-001</code> (password hashing) &nbsp; <code>NFR-SEC-002</code> (brute-force protection) &nbsp; <code>NFR-PERF-001</code> (login latency &lt; 500 ms p95) &nbsp; <code>NFR-OBS-002</code> (auth event logging) &nbsp; <code>US-101</code></div>
+    <div class="rc-val"><code>NFR-SEC-005</code> (authorisation checks) &nbsp; <code>NFR-SEC-006</code> (PII masking in audit logs) &nbsp; <code>NFR-PERF-002</code> (update latency &lt; 300 ms p95) &nbsp; <code>NFR-OBS-001</code> (structured logging) &nbsp; <code>NFR-TECH-002</code> (OpenAPI spec) &nbsp; <code>US-101</code></div>
     <div class="rc-lbl">Tags</div>
-    <div class="rc-val"><span class="chip">authentication</span> <span class="chip">security</span> <span class="chip">jwt</span> <span class="chip">session</span> <span class="chip">critical-path</span></div>
+    <div class="rc-val"><span class="chip">user-management</span> <span class="chip">profile</span> <span class="chip">gdpr</span> <span class="chip">audit-trail</span> <span class="chip">optimistic-locking</span> <span class="chip">partial-update</span></div>
     <div class="rc-lbl">Linked Tests</div>
-    <div class="rc-val"><code>TC-AUTH-001</code> (happy path) &nbsp; <code>TC-AUTH-002</code> (invalid password) &nbsp; <code>TC-AUTH-003</code> (account lockout) &nbsp; <code>TC-AUTH-004</code> (token expiry)</div>
+    <div class="rc-val"><code>TC-USR-001</code> (happy path partial update) &nbsp; <code>TC-USR-002</code> (validation errors) &nbsp; <code>TC-USR-003</code> (optimistic lock conflict) &nbsp; <code>TC-USR-004</code> (admin updating other user) &nbsp; <code>TC-USR-005</code> (no-op idempotency)</div>
     <div class="rc-lbl">Version / Dates</div>
     <div class="rc-val">v1.0 &nbsp;·&nbsp; Created: 2026-04-13 &nbsp;·&nbsp; Modified: 2026-04-13</div>
   </div>
 </div>
 
-<!-- FR-002 card — EXAMPLE: Password Reset (Self-Service) -->
+<!-- FR-002 card — EXAMPLE: Manage Product Catalogue Entry -->
 <div class="rc">
   <div class="rc-hd">
     <span class="rid">FR-002</span>
-    <span class="rt">Password Reset — Self-Service</span>
+    <span class="rt">Manage Product Catalogue Entry</span>
     <span class="badge bhigh">High</span>
     <span class="badge" style="background:#0D6EFD;color:#fff">Approved</span>
   </div>
   <div class="rc-bd">
     <div class="rc-lbl">EARS Statement</div>
-    <div class="rc-val"><span class="kw">WHEN</span> a user submits a password reset request for a registered email address, the system <span class="kshall">SHALL</span> generate a cryptographically random one-time reset token and send a reset link to that email address within 60 seconds. The reset link <span class="kshall">SHALL</span> expire after 30 minutes and be invalidated upon first use.</div>
+    <div class="rc-val"><span class="kw">WHEN</span> an authorised administrator submits a create or update request for a product catalogue entry, the system <span class="kshall">SHALL</span> validate all mandatory and optional fields, persist the record to the product catalogue, invalidate all cached catalogue responses that include the affected product, publish a <code>product.updated</code> domain event to the event bus, and return the persisted product object with its assigned or updated <code>productId</code>.</div>
     <div class="rc-lbl">Feature / Module</div>
-    <div class="rc-val">Authentication &amp; Identity — <code>/auth/password-reset</code></div>
+    <div class="rc-val">Product Catalogue — <code>POST /api/v1/products</code> (create) &nbsp;·&nbsp; <code>PUT /api/v1/products/{productId}</code> (full update)</div>
     <div class="rc-lbl">Source</div>
-    <div class="rc-val">Business Rule BR-AUTH-02 · OWASP ASVS v4 §2.5 (Credential Recovery) · GDPR Art. 32 (data access security) · Stakeholder: Head of Product</div>
+    <div class="rc-val">Business Rule BR-CAT-01 · Business Rule BR-CAT-02 (SKU uniqueness) · Stakeholder: Head of Merchandising / E-commerce Platform Owner</div>
     <div class="rc-lbl">Owner</div>
-    <div class="rc-val">Product Owner — Authentication Squad</div>
+    <div class="rc-val">Product Owner — Catalogue &amp; Inventory Squad</div>
     <div class="rc-lbl">Preconditions</div>
     <div class="rc-val">
-      The email notification service (SMTP / transactional email provider) is operational. The user has access to their registered email inbox. Rate limiting: maximum 3 reset requests per email address per 60-minute window.
+      The requester holds the <code>catalogue:products:write</code> permission. For updates, the <code>{productId}</code> must identify an existing record that is not in <strong>Archived</strong> status. The product category referenced in the request must exist in the <code>categories</code> table.
     </div>
     <div class="rc-lbl">Primary Flow</div>
     <div class="rc-val">
       <ol class="cl" style="margin-left:18px">
-        <li>User navigates to <code>/forgot-password</code> and submits their email address (POST <code>/api/v1/auth/password-reset/request</code>).</li>
-        <li>System looks up the email; if found, generates a cryptographically random 256-bit token (using a CSPRNG) and stores a bcrypt hash of the token alongside an expiry timestamp (now + 30 min) in the <code>password_reset_tokens</code> table.</li>
-        <li>System sends a transactional email containing the reset URL: <code>https://[domain]/reset-password?token=[raw-token]</code>. Email delivery must complete within 60 seconds of the request.</li>
-        <li>System returns HTTP 200 with a generic success message regardless of whether the email exists (prevents user enumeration).</li>
-        <li>User clicks the reset link; system validates the raw token against the stored hash and checks the expiry timestamp.</li>
-        <li>System renders the password update form. User submits a new password (minimum 12 characters, ≥ 1 uppercase, ≥ 1 digit, ≥ 1 special character).</li>
-        <li>System updates the stored bcrypt hash (cost factor ≥ 12), invalidates the reset token, invalidates all existing sessions for that account, and returns HTTP 200. User is redirected to <code>/login</code>.</li>
+        <li>Admin submits a JSON payload to <code>POST /api/v1/products</code> (create) or <code>PUT /api/v1/products/{productId}</code> (full replace). Mandatory fields: <code>sku</code>, <code>name</code>, <code>categoryId</code>, <code>basePrice</code>, <code>currency</code>, <code>status</code>. Optional: <code>description</code>, <code>attributes</code> (key-value map), <code>imageUrls</code> (array, max 10), <code>stockThreshold</code>.</li>
+        <li>System verifies the caller's <code>catalogue:products:write</code> permission; returns HTTP 403 if absent.</li>
+        <li>System validates all fields (see Alternative Flows A1–A2). Any validation error returns HTTP 422 immediately with a structured error array before writing to the database.</li>
+        <li>For <strong>create</strong>: system checks SKU uniqueness across all non-Archived records. If the SKU already exists, returns HTTP 409 (see A3). If unique, assigns a new <code>productId</code> (UUID v4), sets <code>createdAt</code> and <code>updatedAt</code> timestamps, and inserts the record.</li>
+        <li>For <strong>update</strong>: system reads the existing record, applies the new values, increments the <code>version</code> field, and updates <code>updatedAt</code>.</li>
+        <li>System invalidates all Redis cache keys matching the pattern <code>catalogue:*:{productId}*</code> and any catalogue-list cache entries that include the product's <code>categoryId</code>.</li>
+        <li>System publishes a <code>product.updated</code> event to the <code>catalogue-events</code> Kafka topic with payload: <code>{ productId, sku, action: "created"|"updated", changedBy, timestamp }</code>. Event publishing is non-blocking; failures are logged and queued for retry (at-least-once delivery).</li>
+        <li>System returns HTTP 201 (create) or HTTP 200 (update) with the full persisted product object.</li>
       </ol>
     </div>
     <div class="rc-lbl">Alternative Flows</div>
     <div class="rc-val">
-      <strong>A1 — Unregistered email address:</strong> System returns HTTP 200 with the same generic success message. No email is sent. No disclosure that the account does not exist (prevents email enumeration).<br><br>
-      <strong>A2 — Expired reset token:</strong> System returns HTTP 410 ("Reset link has expired"). User is prompted to request a new reset link.<br><br>
-      <strong>A3 — Token already used:</strong> System returns HTTP 410 ("Reset link has already been used"). Each token is single-use only.<br><br>
-      <strong>A4 — Rate limit exceeded:</strong> More than 3 reset requests for the same email within 60 minutes. System returns HTTP 429 and suppresses further emails until the window resets.<br><br>
-      <strong>A5 — Email delivery failure:</strong> System queues the email for retry (max 3 attempts, 5-second backoff); if all retries fail, logs an error event tagged <code>NFR-OBS-002</code> and returns an internal error to a dead-letter queue for ops review.
+      <strong>A1 — Mandatory field missing:</strong> System returns HTTP 422 with <code>{ errors: [{ field: "sku", code: "REQUIRED", message: "SKU is required" }] }</code>. No record is written.<br><br>
+      <strong>A2 — Field validation failure:</strong> <code>basePrice</code> must be a positive decimal with ≤ 2 decimal places; <code>currency</code> must be a valid ISO 4217 code; <code>name</code> must be 2–200 characters; <code>imageUrls</code> must be HTTPS URLs and ≤ 10 items. System returns HTTP 422 listing all failing fields.<br><br>
+      <strong>A3 — Duplicate SKU on create:</strong> System returns HTTP 409 with <code>{ code: "SKU_CONFLICT", existingProductId: "..." }</code> so the admin can locate the conflicting record.<br><br>
+      <strong>A4 — Referenced categoryId does not exist:</strong> System returns HTTP 422 with <code>{ field: "categoryId", code: "INVALID_REFERENCE", message: "Category not found" }</code>.<br><br>
+      <strong>A5 — Product in Archived status (update):</strong> System returns HTTP 409 ("Archived products cannot be updated — restore the product first via PATCH /products/{productId}/restore").<br><br>
+      <strong>A6 — Cache invalidation failure:</strong> Logged as a warning; the product write is not rolled back. A background cache-eviction job retries invalidation within 30 seconds.
     </div>
     <div class="rc-lbl">Acceptance Criteria</div>
     <div class="rc-val">
       <div class="bdd">
-        <div class="sc">Scenario 1 — Successful reset request for a registered email</div>
-        <div class="gv">GIVEN  a registered user whose account is in Active status</div>
-        <div class="wh">WHEN   the user submits their email to POST /api/v1/auth/password-reset/request</div>
-        <div class="th">THEN   the system SHALL return HTTP 200 within 500 ms with a generic success message</div>
-        <div class="an">AND    the system SHALL deliver the reset email within 60 seconds of the request</div>
-        <div class="an">AND    the reset link SHALL be valid for exactly 30 minutes from generation</div>
-        <div class="an">AND    the link SHALL be invalidated after first successful use</div>
+        <div class="sc">Scenario 1 — Successful product creation with all mandatory fields</div>
+        <div class="gv">GIVEN  an admin with catalogue:products:write permission and a valid payload containing a unique SKU and an existing categoryId</div>
+        <div class="wh">WHEN   POST /api/v1/products is called with the payload</div>
+        <div class="th">THEN   the system SHALL return HTTP 201 with the persisted product object including a newly assigned productId (UUID v4)</div>
+        <div class="an">AND    a product.updated event with action "created" SHALL be published to the catalogue-events Kafka topic within 2 seconds</div>
+        <div class="an">AND    the product SHALL be retrievable via GET /api/v1/products/{productId} immediately after creation</div>
+      </div>
+      <div class="bdd" style="margin-top:6px">
+        <div class="sc">Scenario 2 — Successful full update of an existing product</div>
+        <div class="gv">GIVEN  an existing Active product with productId "prod-123" at version 3</div>
+        <div class="wh">WHEN   PUT /api/v1/products/prod-123 is called with updated name, basePrice, and description</div>
+        <div class="th">THEN   the system SHALL return HTTP 200 with the updated product object reflecting all new values</div>
+        <div class="an">AND    the product's version field SHALL be incremented to 4</div>
+        <div class="an">AND    all Redis cache entries for prod-123 SHALL be invalidated</div>
       </div>
       <div class="bdd bdd-err" style="margin-top:6px">
-        <div class="sc">Scenario 2 — Reset request for an unregistered email (no enumeration)</div>
-        <div class="gv">GIVEN  an email address that is not registered in the system</div>
-        <div class="wh">WHEN   the user submits that email to the password reset form</div>
-        <div class="th">THEN   the system SHALL return HTTP 200 with the same generic success message as Scenario 1</div>
-        <div class="an">AND    the system SHALL NOT send any email</div>
-        <div class="an">AND    the response time SHALL be indistinguishable from a valid-email response (no timing oracle)</div>
-      </div>
-      <div class="bdd bdd-err" style="margin-top:6px">
-        <div class="sc">Scenario 3 — Expired or already-used reset token</div>
-        <div class="gv">GIVEN  a reset token that has either expired (>30 min) or been used once already</div>
-        <div class="wh">WHEN   the user clicks the reset link containing that token</div>
-        <div class="th">THEN   the system SHALL return HTTP 410 and display an appropriate error message</div>
-        <div class="an">AND    the system SHALL NOT allow a password change with that token</div>
+        <div class="sc">Scenario 3 — Duplicate SKU rejected on create</div>
+        <div class="gv">GIVEN  an existing Active product with SKU "WIDGET-XL-42"</div>
+        <div class="wh">WHEN   POST /api/v1/products is called with the same SKU "WIDGET-XL-42"</div>
+        <div class="th">THEN   the system SHALL return HTTP 409 with code "SKU_CONFLICT" and the existingProductId of the conflicting record</div>
+        <div class="an">AND    no new product record SHALL be created in the database</div>
+        <div class="an">AND    no domain event SHALL be published</div>
       </div>
     </div>
     <div class="rc-lbl">Related Requirements</div>
-    <div class="rc-val"><code>NFR-SEC-001</code> (bcrypt hashing) &nbsp; <code>NFR-SEC-003</code> (CSPRNG token generation) &nbsp; <code>NFR-SEC-004</code> (no user enumeration) &nbsp; <code>NFR-PERF-001</code> (response &lt; 500 ms p95) &nbsp; <code>NFR-OBS-002</code> (auth event logging) &nbsp; <code>US-102</code></div>
+    <div class="rc-val"><code>NFR-TECH-002</code> (OpenAPI spec) &nbsp; <code>NFR-TECH-003</code> (API versioning) &nbsp; <code>NFR-PERF-002</code> (write latency &lt; 400 ms p95) &nbsp; <code>NFR-OBS-001</code> (structured event logging) &nbsp; <code>NFR-SEC-005</code> (authorisation) &nbsp; <code>US-102</code></div>
     <div class="rc-lbl">Tags</div>
-    <div class="rc-val"><span class="chip">authentication</span> <span class="chip">security</span> <span class="chip">password</span> <span class="chip">email</span> <span class="chip">owasp</span> <span class="chip">gdpr</span></div>
+    <div class="rc-val"><span class="chip">catalogue</span> <span class="chip">product-management</span> <span class="chip">crud</span> <span class="chip">cache-invalidation</span> <span class="chip">domain-events</span> <span class="chip">kafka</span></div>
     <div class="rc-lbl">Linked Tests</div>
-    <div class="rc-val"><code>TC-AUTH-010</code> (happy path) &nbsp; <code>TC-AUTH-011</code> (unregistered email) &nbsp; <code>TC-AUTH-012</code> (expired token) &nbsp; <code>TC-AUTH-013</code> (rate limit) &nbsp; <code>TC-AUTH-014</code> (no enumeration timing)</div>
+    <div class="rc-val"><code>TC-CAT-001</code> (create happy path) &nbsp; <code>TC-CAT-002</code> (full update) &nbsp; <code>TC-CAT-003</code> (duplicate SKU) &nbsp; <code>TC-CAT-004</code> (validation errors) &nbsp; <code>TC-CAT-005</code> (archived product update rejected) &nbsp; <code>TC-CAT-006</code> (domain event published)</div>
     <div class="rc-lbl">Version / Dates</div>
     <div class="rc-val">v1.0 &nbsp;·&nbsp; Created: 2026-04-13 &nbsp;·&nbsp; Modified: 2026-04-13</div>
   </div>
