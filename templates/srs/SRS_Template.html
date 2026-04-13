@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Requirements Specification — Template</title>
+<style>
+:root {
+  --navy:#1F4E79; --blue:#2E75B6; --lb:#D6E4F0;
+  --teal:#1F6B75; --lt:#D6EDF0;
+  --green:#198754; --lg:#D1E7DD;
+  --red:#DC3545; --lr:#F8D7DA;
+  --orange:#FD7E14; --lo:#FFF3CD;
+  --purple:#6554C0; --lp:#EAE6FF;
+  --indigo:#4338CA; --li:#EEF2FF;
+  --g100:#F8F9FA; --g200:#E9ECEF; --g300:#DEE2E6;
+  --g400:#CED4DA; --g500:#ADB5BD; --g600:#6C757D;
+  --g700:#495057; --g800:#343A40; --g900:#212529;
+  --sw:280px; --r:6px;
+  --sh:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08);
+  --shm:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.6;color:var(--g800);background:var(--g100);display:flex}
+
+/* ── Sidebar ── */
+.sidebar{width:var(--sw);min-height:100vh;background:#fff;border-right:1px solid var(--g300);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.sb-head{padding:18px 16px 14px;background:var(--navy);color:#fff;border-bottom:3px solid var(--blue)}
+.sb-head .label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;opacity:.65;margin-bottom:4px}
+.sb-head h2{font-size:13px;font-weight:700;line-height:1.35}
+.sb-head .ver{display:inline-block;margin-top:6px;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:10px;font-size:10px}
+.toc{padding:8px 0;flex:1}
+.toc-grp{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--g500);padding:10px 16px 3px;font-weight:700}
+.toc a{display:block;padding:5px 16px;color:var(--g700);text-decoration:none;font-size:12px;border-left:3px solid transparent;transition:all .14s;line-height:1.4}
+.toc a:hover{color:var(--blue);background:var(--lb);border-left-color:var(--blue)}
+.toc a.active{color:var(--navy);background:var(--lb);border-left-color:var(--navy);font-weight:700}
+.toc a.l2{padding-left:28px;font-size:11.5px}
+.toc a.l3{padding-left:40px;font-size:11px;color:var(--g600)}
+
+/* ── Main ── */
+.wrap{margin-left:var(--sw);flex:1;min-height:100vh}
+.dh{background:var(--navy);color:#fff;padding:32px 48px;border-bottom:4px solid var(--blue)}
+.dh .dlabel{font-size:10px;text-transform:uppercase;letter-spacing:2px;opacity:.65;margin-bottom:6px}
+.dh h1{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+.dh .sub{font-size:15px;opacity:.82;margin-bottom:16px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.meta-item{background:rgba(255,255,255,.1);border-radius:var(--r);padding:10px 14px}
+.meta-item label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.8px;opacity:.6;margin-bottom:3px}
+.meta-item span{font-size:13px;font-weight:500}
+main{max-width:1060px;margin:0 auto;padding:36px 48px 80px}
+
+/* ── Headings ── */
+h1.sh{font-size:21px;font-weight:800;color:var(--navy);padding-bottom:8px;border-bottom:3px solid var(--blue);margin:48px 0 22px}
+h1.sh:first-child{margin-top:0}
+h2.sh2{font-size:16px;font-weight:700;color:var(--blue);margin:26px 0 12px}
+h3.sh3{font-size:13px;font-weight:700;color:var(--teal);margin:18px 0 8px}
+p{margin-bottom:10px;line-height:1.7;font-size:13.5px}
+
+/* ── Tables ── */
+.dt{width:100%;border-collapse:collapse;margin:14px 0;font-size:12.5px;box-shadow:var(--sh);border-radius:var(--r);overflow:hidden}
+.dt thead tr{background:var(--navy);color:#fff}
+.dt thead th{padding:9px 13px;text-align:left;font-size:11.5px;font-weight:600;letter-spacing:.3px}
+.dt tbody tr:nth-child(even){background:var(--g100)}
+.dt tbody tr:hover{background:var(--lb)}
+.dt td{padding:8px 13px;border-bottom:1px solid var(--g200);vertical-align:top;line-height:1.5}
+.dt.teal thead tr{background:var(--teal)}
+.dt.indigo thead tr{background:var(--indigo)}
+.dt.red thead tr{background:var(--red)}
+.dt.orange thead tr{background:var(--orange);color:#fff}
+.dt.green thead tr{background:var(--green)}
+.dt.purple thead tr{background:var(--purple)}
+.dt.dark thead tr{background:#374151}
+.dt td code{background:var(--g200);padding:1px 5px;border-radius:3px;font-size:11px;font-family:'Courier New',monospace}
+
+/* ── Info boxes ── */
+.ib{background:var(--lb);border-left:4px solid var(--blue);border-radius:0 var(--r) var(--r) 0;padding:11px 15px;margin:10px 0}
+.ib label{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--navy);margin-bottom:3px}
+.ib p{color:var(--g600);font-style:italic;margin:0;font-size:12.5px}
+.ib.warn{background:var(--lo);border-color:var(--orange)}
+.ib.warn label{color:#7F4F00}
+.ib.danger{background:var(--lr);border-color:var(--red)}
+.ib.danger label{color:#7B2B2B}
+.ib.ok{background:var(--lg);border-color:var(--green)}
+.ib.ok label{color:#0A4729}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.bcrit{background:#FFE0E0;color:#C00}
+.bhigh{background:#FFE8D1;color:#C55B00}
+.bmed{background:#FFF5CC;color:#7A5C00}
+.blow{background:#E3F3FF;color:#004A85}
+.bdraft{background:var(--g200);color:var(--g700)}
+.bapproved{background:var(--lg);color:var(--green)}
+.bfr{background:var(--lb);color:var(--navy)}
+.bnfrt{background:var(--lp);color:var(--purple)}
+.bnfro{background:var(--li);color:var(--indigo)}
+.bnfrs{background:var(--lr);color:var(--red)}
+
+/* ── FR / Requirement card ── */
+.rc{border:1px solid var(--g300);border-radius:var(--r);overflow:hidden;margin:18px 0;box-shadow:var(--shm)}
+.rc-hd{background:var(--navy);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.rc-hd .rid{font-family:'Courier New',monospace;font-weight:700;font-size:13px;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:4px}
+.rc-hd .rt{font-weight:600;font-size:13px;flex:1}
+.rc-bd{display:grid;grid-template-columns:180px 1fr}
+.rc-lbl{background:var(--lb);padding:8px 12px;font-size:11.5px;font-weight:700;color:var(--navy);border-bottom:1px solid var(--g200);border-right:1px solid var(--g200)}
+.rc-val{padding:8px 13px;font-size:12.5px;border-bottom:1px solid var(--g200);background:#fff}
+.rc-bd > :nth-child(4n+3),.rc-bd > :nth-child(4n+4){background:var(--g100)}
+.rc-bd > :last-child,.rc-bd > :nth-last-child(2){border-bottom:none}
+.bdd{background:#F0FFF4;border:1px solid #86EFAC;border-radius:4px;padding:9px 13px;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.9}
+.bdd .sc{font-weight:700;font-size:11.5px;color:#374151;margin-bottom:2px;font-family:inherit}
+.bdd .gv{color:#166534}.bdd .wh{color:#1E40AF}.bdd .th{color:#7C2D12}.bdd .an{color:#4B5563}
+.bdd-err{background:#FFF5F5;border-color:#FECACA}
+.bdd-err .gv{color:#7B2B2B}.bdd-err .wh{color:#5B21B6}.bdd-err .th{color:#991B1B}
+
+/* ── JIRA Story Card ── */
+.jc{border:1px solid var(--g300);border-radius:var(--r);overflow:hidden;margin:20px 0;box-shadow:var(--shm);background:#fff}
+.jc-topbar{background:var(--g100);border-bottom:1px solid var(--g200);padding:8px 16px;display:flex;align-items:center;gap:8px;font-size:11.5px}
+.jc-itype{background:var(--purple);color:#fff;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:2px 7px;border-radius:3px;display:inline-flex;align-items:center;gap:3px}
+.jc-itype::before{content:"▶";font-size:8px}
+.jc-key{font-family:'Courier New',monospace;color:var(--blue);font-weight:700;font-size:12px}
+.jc-crumbs{color:var(--g500);font-size:11px}
+.jc-status{margin-left:auto;padding:3px 9px;border-radius:3px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:var(--g200);color:var(--g700)}
+.jc-status.todo{background:var(--g200);color:var(--g700)}
+.jc-status.prog{background:#DEEBFF;color:#0747A6}
+.jc-status.rev{background:var(--lp);color:var(--purple)}
+.jc-status.done{background:var(--lg);color:var(--green)}
+.jc-summary{font-size:18px;font-weight:700;color:var(--g900);padding:14px 20px 0}
+.jc-body{display:grid;grid-template-columns:1fr 290px}
+.jc-main{padding:14px 20px;border-right:1px solid var(--g200)}
+.jc-side{padding:14px 14px;background:var(--g100)}
+.jc-slabel{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--g600);margin:14px 0 6px}
+.jc-slabel:first-child{margin-top:0}
+.jc-story-block{background:var(--lb);border-left:3px solid var(--blue);padding:10px 13px;border-radius:0 4px 4px 0;margin:6px 0 14px;font-size:12.5px;line-height:1.8}
+.jc-story-block strong{color:var(--navy)}
+.jc-fr{display:flex;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--g200);font-size:12px;gap:6px}
+.jc-fr:last-child{border-bottom:none}
+.jc-flbl{font-weight:600;color:var(--g600);font-size:11px;min-width:105px;padding-top:1px}
+.jc-fval{color:var(--g800);flex:1;font-size:11.5px;text-align:right}
+.sp-dot{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--blue);color:#fff;border-radius:50%;font-weight:700;font-size:11px}
+.pri-highest{color:#CC0000}
+.pri-high{color:#FF5630}
+.pri-med{color:#FF991F}
+.pri-low{color:#2684FF}
+.chip{display:inline-block;background:var(--g200);color:var(--g700);padding:1px 7px;border-radius:3px;font-size:10.5px;margin:2px 2px 2px 0}
+.chip.epic{background:var(--lp);color:var(--purple)}
+.chip.sprint{background:var(--li);color:var(--indigo)}
+.chip.comp{background:var(--lt);color:var(--teal)}
+.linked-issue{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--blue);padding:3px 0}
+.linked-rel{font-size:10.5px;color:var(--g500);font-style:italic}
+.invest-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.invest-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;font-size:10.5px;background:var(--g100);border:1px solid var(--g300)}
+.invest-pill.ok{background:var(--lg);border-color:#86EFAC;color:#166534}
+.invest-pill.pend{background:var(--lo);border-color:#FCD34D;color:#7A5C00}
+.dor-dod{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.dor-box{background:#fff;border:1px solid var(--g300);border-radius:var(--r);padding:12px 14px}
+.dor-box h4{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--g600);margin-bottom:8px}
+.dor-box ul{list-style:none;font-size:11.5px}
+.dor-box ul li{padding:3px 0;display:flex;align-items:center;gap:6px}
+.dor-box ul li::before{content:"☐";color:var(--g400)}
+
+/* ── Code block ── */
+.cb{background:#1E1E1E;border-radius:var(--r);padding:14px 18px;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.75;overflow-x:auto;margin:10px 0;white-space:pre}
+.cb .k{color:#9CDCFE}.cb .s{color:#CE9178}.cb .n{color:#B5CEA8}.cb .b{color:#569CD6}.cb .cm{color:#6A9955;font-style:italic}.cb .p{color:#D4D4D4}
+
+/* ── EARS patterns ── */
+.ears-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px;box-shadow:var(--sh);border-radius:var(--r);overflow:hidden}
+.ears-table th{background:#374151;color:#fff;padding:8px 12px;text-align:left;font-size:11px}
+.ears-table td{padding:8px 12px;border-bottom:1px solid var(--g200);vertical-align:top}
+.ears-table tr:nth-child(even) td{background:var(--g100)}
+.kw{font-family:'Courier New',monospace;font-weight:700;background:var(--g200);padding:1px 5px;border-radius:3px;font-size:11px}
+.kshall{color:var(--red);font-weight:700}
+.kshould{color:var(--orange);font-weight:700}
+.kmay{color:var(--teal);font-weight:700}
+
+/* ── Lists ── */
+ul.cl,ol.cl{margin:8px 0 10px 22px}
+ul.cl li,ol.cl li{margin-bottom:5px;font-size:13px;line-height:1.6}
+
+/* ── Quality checklist ── */
+.qcheck{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:12px 0}
+.qc-item{background:#fff;border:1px solid var(--g300);border-radius:var(--r);padding:10px 12px;font-size:12px}
+.qc-item .qc-name{font-weight:700;color:var(--navy);margin-bottom:3px;font-size:11.5px}
+.qc-item .qc-q{color:var(--g600);font-style:italic;font-size:11px}
+
+/* ── Sticky section progress ── */
+.section-pill{display:inline-flex;align-items:center;gap:6px;background:var(--lb);color:var(--navy);padding:3px 10px;border-radius:10px;font-size:11px;font-weight:600;margin-bottom:12px}
+
+/* ── Footer ── */
+.footer{background:var(--g800);color:var(--g500);text-align:center;padding:20px;font-size:11.5px;margin-left:var(--sw)}
+
+/* ── Print ── */
+@media print{.sidebar,.footer{display:none}.wrap{margin-left:0}}
+[id]{scroll-margin-top:16px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ SIDEBAR ═══════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="label">Template</div>
+    <h2>Software Requirements Specification</h2>
+    <span class="ver">v0.1 — Draft</span>
+  </div>
+  <nav class="toc">
+    <div class="toc-grp">Document</div>
+    <a href="#doc-control">Document Control</a>
+
+    <div class="toc-grp">Sections</div>
+    <a href="#s1">1. Introduction</a>
+    <a href="#s1-1" class="l2">1.1 Purpose</a>
+    <a href="#s1-2" class="l2">1.2 Scope</a>
+    <a href="#s1-3" class="l2">1.3 Audience</a>
+    <a href="#s1-4" class="l2">1.4 Conventions</a>
+    <a href="#s1-5" class="l2">1.5 ID Naming</a>
+    <a href="#s1-6" class="l2">1.6 References</a>
+
+    <a href="#s2">2. Product Overview</a>
+    <a href="#s2-1" class="l2">2.1 System Context</a>
+    <a href="#s2-2" class="l2">2.2 User Personas</a>
+    <a href="#s2-3" class="l2">2.3 Assumptions</a>
+    <a href="#s2-4" class="l2">2.4 Constraints</a>
+
+    <a href="#s3">3. Functional Requirements</a>
+    <a href="#s3-1" class="l2">3.1 Summary Table</a>
+    <a href="#s3-2" class="l2">3.2 FR Cards</a>
+
+    <a href="#s4">4. Non-Functional Requirements</a>
+    <a href="#s4-1" class="l2">4.1 Technical / Architecture</a>
+    <a href="#s4-2" class="l2">4.2 Observability</a>
+    <a href="#s4-2-1" class="l3">4.2.1 Logging</a>
+    <a href="#s4-2-2" class="l3">4.2.2 Monitoring &amp; Metrics</a>
+    <a href="#s4-2-3" class="l3">4.2.3 Distributed Tracing</a>
+    <a href="#s4-2-4" class="l3">4.2.4 Alerting</a>
+    <a href="#s4-3" class="l2">4.3 Cybersecurity</a>
+    <a href="#s4-3-1" class="l3">4.3.1 Auth &amp; Authorisation</a>
+    <a href="#s4-3-2" class="l3">4.3.2 Data Protection</a>
+    <a href="#s4-3-3" class="l3">4.3.3 Vulnerability Mgmt</a>
+    <a href="#s4-3-4" class="l3">4.3.4 Compliance &amp; Audit</a>
+    <a href="#s4-4" class="l2">4.4 Performance &amp; Reliability</a>
+    <a href="#s4-5" class="l2">4.5 Scalability &amp; Availability</a>
+
+    <a href="#s5">5. User Stories</a>
+    <a href="#s5-1" class="l2">5.1 Epic Overview</a>
+    <a href="#s5-2" class="l2">5.2 Story Cards (JIRA)</a>
+
+    <a href="#s6">6. Traceability Matrix</a>
+
+    <div class="toc-grp">Appendices</div>
+    <a href="#appA">A. Requirements Writing Guide</a>
+    <a href="#appA-1" class="l2">A.1 Language (shall/should/may)</a>
+    <a href="#appA-2" class="l2">A.2 EARS Patterns</a>
+    <a href="#appA-3" class="l2">A.3 Volere Fit Criteria</a>
+    <a href="#appA-4" class="l2">A.4 Quality Checklist</a>
+    <a href="#appB">B. User Story Writing Guide</a>
+    <a href="#appB-1" class="l2">B.1 Story Format</a>
+    <a href="#appB-2" class="l2">B.2 INVEST Criteria</a>
+    <a href="#appB-3" class="l2">B.3 Given / When / Then</a>
+    <a href="#appB-4" class="l2">B.4 Definition of Ready/Done</a>
+    <a href="#appC">C. AI Agent Transposition</a>
+    <a href="#appC-1" class="l2">C.1 Principles</a>
+    <a href="#appC-2" class="l2">C.2 Field Schema</a>
+    <a href="#appC-3" class="l2">C.3 JSON Example</a>
+    <a href="#appC-4" class="l2">C.4 JIRA Field Mapping</a>
+    <a href="#appD">D. Glossary &amp; Acronyms</a>
+  </nav>
+</aside>
+
+<!-- ═══════════════════════════════ MAIN ═══════════════════════════════════ -->
+<div class="wrap">
+
+  <header class="dh">
+    <div class="dlabel">Template · ISO/IEC/IEEE 29148:2018 · Hybrid / Flexible</div>
+    <h1>Software Requirements Specification</h1>
+    <div class="sub">SRS Template — aligned with EARS · BDD · Volere · JIRA</div>
+    <div class="meta">
+      <div class="meta-item"><label>Project Name</label><span>[Project Name]</span></div>
+      <div class="meta-item"><label>Document ID</label><span>[ORG]-SRS-[PROJ]-001</span></div>
+      <div class="meta-item"><label>Version</label><span>0.1 — Draft</span></div>
+      <div class="meta-item"><label>Date</label><span>[Date]</span></div>
+      <div class="meta-item"><label>Author</label><span>[Business Analyst / PO]</span></div>
+      <div class="meta-item"><label>Status</label><span>☐ Draft &nbsp;☐ Review &nbsp;☐ Approved</span></div>
+    </div>
+  </header>
+
+  <main>
+
+<!-- ─────────────────────── DOCUMENT CONTROL ─────────────────────────── -->
+<h1 class="sh" id="doc-control">Document Control</h1>
+<h2 class="sh2">Version History</h2>
+<table class="dt">
+  <thead><tr><th>Version</th><th>Date</th><th>Author</th><th>Change Summary</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>0.1</td><td>[Date]</td><td>[Author]</td><td>Initial draft</td><td><span class="badge bdraft">Draft</span></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+<h2 class="sh2">Approvals</h2>
+<table class="dt">
+  <thead><tr><th>Approver</th><th>Role</th><th>Signature / Date</th></tr></thead>
+  <tbody>
+    <tr><td>[Name]</td><td>Product Owner</td><td>________________</td></tr>
+    <tr><td>[Name]</td><td>Technical Lead</td><td>________________</td></tr>
+    <tr><td>[Name]</td><td>Security Officer</td><td>________________</td></tr>
+    <tr><td>[Name]</td><td>Business Stakeholder</td><td>________________</td></tr>
+  </tbody>
+</table>
+
+<!-- ─────────────────────── SECTION 1 ────────────────────────────────── -->
+<h1 class="sh" id="s1">1. Introduction</h1>
+
+<h2 class="sh2" id="s1-1">1.1 Purpose</h2>
+<p>This Software Requirements Specification (SRS) defines the functional and non-functional requirements for <strong>[System Name]</strong>. It establishes the agreed baseline between business stakeholders and the development team and serves as the primary input for system design, development, and acceptance testing.</p>
+<p>The document is aligned with <strong>ISO/IEC/IEEE 29148:2018</strong> and structured to support transposition to an AI requirements-management agent (see Appendix C). User stories are formatted for direct import into <strong>JIRA</strong> (see Section 5 and Appendix C.4).</p>
+
+<h2 class="sh2" id="s1-2">1.2 Scope</h2>
+<div class="ib"><label>System Name</label><p>[Enter the name of the system or product]</p></div>
+<div class="ib"><label>In Scope</label><p>[Describe features, modules, and capabilities covered by this specification]</p></div>
+<div class="ib danger"><label>Out of Scope</label><p>[Explicitly list what is NOT covered to avoid scope creep]</p></div>
+
+<h2 class="sh2" id="s1-3">1.3 Intended Audience</h2>
+<table class="dt">
+  <thead><tr><th>Audience</th><th>How This Document Is Used</th></tr></thead>
+  <tbody>
+    <tr><td>Product Owner / BA</td><td>Defines and owns requirements; approves changes</td></tr>
+    <tr><td>Software Architects</td><td>Derives system design from requirements</td></tr>
+    <tr><td>Developers</td><td>Implements requirements; references acceptance criteria</td></tr>
+    <tr><td>QA / Testers</td><td>Derives test cases from FRs and user stories</td></tr>
+    <tr><td>Security Team</td><td>Reviews security NFRs; validates compliance controls</td></tr>
+    <tr><td>Business Stakeholders</td><td>Validates requirements reflect business needs</td></tr>
+    <tr><td>AI Requirements Agent</td><td>Parses structured fields for traceability and test generation</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="s1-4">1.4 Document Conventions</h2>
+<table class="dt">
+  <thead><tr><th>Keyword</th><th>Meaning</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><span class="kshall">SHALL</span></td><td>Mandatory — must be implemented</td><td>The system <span class="kshall">SHALL</span> encrypt all passwords using bcrypt, cost factor ≥ 12.</td></tr>
+    <tr><td><span class="kshall">SHALL NOT</span></td><td>Prohibited — must never occur</td><td>The system <span class="kshall">SHALL NOT</span> store passwords in plain text.</td></tr>
+    <tr><td><span class="kshould">SHOULD</span></td><td>Recommended, not mandatory</td><td>The system <span class="kshould">SHOULD</span> cache API responses for up to 60 seconds.</td></tr>
+    <tr><td><span class="kmay">MAY</span></td><td>Optional — permitted but not required</td><td>The system <span class="kmay">MAY</span> support dark mode.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="s1-5">1.5 Requirement ID Naming Convention</h2>
+<table class="dt">
+  <thead><tr><th>Type</th><th>Format</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Functional Requirement</td><td><code>FR-[NNN]</code></td><td><code>FR-001</code></td></tr>
+    <tr><td>NFR — Technical / Architecture</td><td><code>NFR-TECH-[NNN]</code></td><td><code>NFR-TECH-003</code></td></tr>
+    <tr><td>NFR — Observability</td><td><code>NFR-OBS-[NNN]</code></td><td><code>NFR-OBS-001</code></td></tr>
+    <tr><td>NFR — Cybersecurity</td><td><code>NFR-SEC-[NNN]</code></td><td><code>NFR-SEC-005</code></td></tr>
+    <tr><td>NFR — Performance</td><td><code>NFR-PERF-[NNN]</code></td><td><code>NFR-PERF-002</code></td></tr>
+    <tr><td>NFR — Scalability</td><td><code>NFR-SCALE-[NNN]</code></td><td><code>NFR-SCALE-001</code></td></tr>
+    <tr><td>User Story</td><td><code>US-[NNN]</code></td><td><code>US-007</code></td></tr>
+    <tr><td>Acceptance Criterion</td><td><code>AC-[PARENT]-[N]</code></td><td><code>AC-FR-001-1</code></td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="s1-6">1.6 References</h2>
+<table class="dt">
+  <thead><tr><th>Ref ID</th><th>Document / Standard</th><th>Version</th><th>Location</th></tr></thead>
+  <tbody>
+    <tr><td><code>REF-01</code></td><td>ISO/IEC/IEEE 29148:2018 — Systems and Software Requirements Engineering</td><td>2018</td><td>[URL]</td></tr>
+    <tr><td><code>REF-02</code></td><td>Project Charter</td><td>[v]</td><td>[URL]</td></tr>
+    <tr><td><code>REF-03</code></td><td>High-Level Design Document</td><td>[v]</td><td>[URL]</td></tr>
+    <tr><td><code>REF-04</code></td><td>Security Policy</td><td>[v]</td><td>[URL]</td></tr>
+  </tbody>
+</table>
+
+<!-- ─────────────────────── SECTION 2 ────────────────────────────────── -->
+<h1 class="sh" id="s2">2. Product Overview</h1>
+
+<h2 class="sh2" id="s2-1">2.1 System Context</h2>
+<div class="ib"><label>System Context Diagram</label><p>[Insert context diagram — system boundary, external actors, integrations, and data flows]</p></div>
+
+<h2 class="sh2" id="s2-2">2.2 User Classes &amp; Personas</h2>
+<table class="dt">
+  <thead><tr><th>Persona / Role</th><th>Description</th><th>Goals</th><th>Tech Proficiency</th></tr></thead>
+  <tbody>
+    <tr><td>[Persona 1]</td><td>[Who they are]</td><td>[What they want to achieve]</td><td>☐ Low &nbsp;☐ Med &nbsp;☐ High</td></tr>
+    <tr><td>[Persona 2]</td><td>[Who they are]</td><td>[What they want to achieve]</td><td>☐ Low &nbsp;☐ Med &nbsp;☐ High</td></tr>
+    <tr><td>Admin</td><td>System administrator</td><td>Manage users and configuration</td><td>☐ Low &nbsp;☐ Med &nbsp;☐ High</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="s2-3">2.3 Assumptions &amp; Dependencies</h2>
+<table class="dt">
+  <thead><tr><th>ID</th><th>Assumption / Dependency</th><th>Impact if Invalid</th></tr></thead>
+  <tbody>
+    <tr><td><code>ASM-001</code></td><td>[State an assumption, e.g., users will have internet access]</td><td>[What breaks if this is wrong]</td></tr>
+    <tr><td><code>DEP-001</code></td><td>[External system / API this system depends on]</td><td>[Impact if unavailable]</td></tr>
+    <tr><td><code>DEP-002</code></td><td>[e.g., depends on identity provider for authentication]</td><td>Authentication cannot function</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="s2-4">2.4 Constraints</h2>
+<ul class="cl">
+  <li><strong>Technical:</strong> [e.g., must run on existing AWS infrastructure]</li>
+  <li><strong>Budget:</strong> [e.g., solution within approved budget envelope]</li>
+  <li><strong>Timeline:</strong> [e.g., MVP by Q3 YYYY]</li>
+  <li><strong>Regulatory:</strong> [e.g., must comply with GDPR, HIPAA, PCI-DSS as applicable]</li>
+  <li><strong>Integration:</strong> [e.g., must integrate with existing ERP via REST API]</li>
+</ul>
+
+<!-- ─────────────────────── SECTION 3 ────────────────────────────────── -->
+<h1 class="sh" id="s3">3. Functional Requirements</h1>
+<p>Functional requirements define observable behaviours the system must exhibit. Each requirement is written using <strong>EARS syntax</strong> (see Appendix A.2) and includes BDD acceptance criteria. Requirements are listed in the summary table then detailed in individual cards.</p>
+
+<h2 class="sh2" id="s3-1">3.1 Functional Requirements Summary</h2>
+<table class="dt">
+  <thead><tr><th>REQ-ID</th><th>Title</th><th>EARS Statement (summary)</th><th>Priority</th><th>Status</th><th>Linked US</th></tr></thead>
+  <tbody>
+    <tr><td><code>FR-001</code></td><td>[Title]</td><td>WHEN [trigger], the system <span class="kshall">SHALL</span> [action].</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-001</code></td></tr>
+    <tr><td><code>FR-002</code></td><td>[Title]</td><td>WHILE [state], the system <span class="kshall">SHALL</span> [action].</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-002</code></td></tr>
+    <tr><td><code>FR-003</code></td><td>[Title]</td><td>The system <span class="kshall">SHALL</span> [always-on behaviour].</td><td><span class="badge bmed">Medium</span></td><td><span class="badge bdraft">Draft</span></td><td>—</td></tr>
+    <tr><td><code>FR-004</code></td><td>[Title]</td><td>IF [error condition], THEN the system <span class="kshall">SHALL</span> [response].</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td><code>US-003</code></td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="s3-2">3.2 Functional Requirement Cards</h2>
+
+<!-- FR-001 card -->
+<div class="rc">
+  <div class="rc-hd">
+    <span class="rid">FR-001</span>
+    <span class="rt">[Short Descriptive Title]</span>
+    <span class="badge bhigh">High</span>
+    <span class="badge bdraft">Draft</span>
+  </div>
+  <div class="rc-bd">
+    <div class="rc-lbl">EARS Statement</div>
+    <div class="rc-val"><span class="kw">WHEN</span> [trigger or event], the system <span class="kshall">SHALL</span> [action and outcome].</div>
+    <div class="rc-lbl">Feature / Module</div>
+    <div class="rc-val">[Feature area, e.g., User Management]</div>
+    <div class="rc-lbl">Source</div>
+    <div class="rc-val">[Stakeholder / Business Rule / Regulation reference]</div>
+    <div class="rc-lbl">Owner</div>
+    <div class="rc-val">[Product Owner or BA name]</div>
+    <div class="rc-lbl">Preconditions</div>
+    <div class="rc-val">[State or conditions that must be true before this requirement applies]</div>
+    <div class="rc-lbl">Primary Flow</div>
+    <div class="rc-val">
+      <ol class="cl" style="margin-left:18px">
+        <li>[Step 1 — describe the first action]</li>
+        <li>[Step 2 — describe the next action]</li>
+        <li>[Step 3 — describe the outcome]</li>
+      </ol>
+    </div>
+    <div class="rc-lbl">Alternative Flows</div>
+    <div class="rc-val">[Edge cases, error conditions, or alternative paths]</div>
+    <div class="rc-lbl">Acceptance Criteria</div>
+    <div class="rc-val">
+      <div class="bdd">
+        <div class="sc">Scenario 1 — Happy path</div>
+        <div class="gv">GIVEN  [initial context / precondition]</div>
+        <div class="wh">WHEN   [action or event]</div>
+        <div class="th">THEN   [expected measurable outcome]</div>
+        <div class="an">AND    [additional outcome if needed]</div>
+      </div>
+      <div class="bdd bdd-err" style="margin-top:6px">
+        <div class="sc">Scenario 2 — Error / edge case</div>
+        <div class="gv">GIVEN  [condition leading to error]</div>
+        <div class="wh">WHEN   [action or event]</div>
+        <div class="th">THEN   [system response / error handling]</div>
+      </div>
+    </div>
+    <div class="rc-lbl">Related Requirements</div>
+    <div class="rc-val"><code>NFR-SEC-xxx</code> &nbsp; <code>NFR-PERF-xxx</code> &nbsp; <code>US-xxx</code></div>
+    <div class="rc-lbl">Tags</div>
+    <div class="rc-val"><span class="chip">[tag]</span> <span class="chip">[tag]</span> <span class="chip">[tag]</span></div>
+    <div class="rc-lbl">Linked Tests</div>
+    <div class="rc-val">[TC-xxx — filled during test planning]</div>
+    <div class="rc-lbl">Version / Dates</div>
+    <div class="rc-val">v1.0 &nbsp;·&nbsp; Created: [Date] &nbsp;·&nbsp; Modified: [Date]</div>
+  </div>
+</div>
+
+<!-- FR-002 card (template duplicate) -->
+<div class="rc">
+  <div class="rc-hd">
+    <span class="rid">FR-002</span>
+    <span class="rt">[Short Descriptive Title]</span>
+    <span class="badge bhigh">High</span>
+    <span class="badge bdraft">Draft</span>
+  </div>
+  <div class="rc-bd">
+    <div class="rc-lbl">EARS Statement</div>
+    <div class="rc-val"><span class="kw">WHILE</span> [state or condition], the system <span class="kshall">SHALL</span> [action].</div>
+    <div class="rc-lbl">Feature / Module</div><div class="rc-val">[Feature area]</div>
+    <div class="rc-lbl">Source</div><div class="rc-val">[Source]</div>
+    <div class="rc-lbl">Owner</div><div class="rc-val">[Owner]</div>
+    <div class="rc-lbl">Preconditions</div><div class="rc-val">[Preconditions]</div>
+    <div class="rc-lbl">Primary Flow</div>
+    <div class="rc-val"><ol class="cl" style="margin-left:18px"><li>[Step 1]</li><li>[Step 2]</li><li>[Step 3]</li></ol></div>
+    <div class="rc-lbl">Alternative Flows</div><div class="rc-val">[Alternative flows]</div>
+    <div class="rc-lbl">Acceptance Criteria</div>
+    <div class="rc-val">
+      <div class="bdd">
+        <div class="sc">Scenario 1 — Happy path</div>
+        <div class="gv">GIVEN  [context]</div>
+        <div class="wh">WHEN   [action]</div>
+        <div class="th">THEN   [outcome]</div>
+      </div>
+    </div>
+    <div class="rc-lbl">Related Requirements</div><div class="rc-val"><code>NFR-xxx</code> &nbsp; <code>US-xxx</code></div>
+    <div class="rc-lbl">Tags</div><div class="rc-val"><span class="chip">[tag]</span></div>
+    <div class="rc-lbl">Linked Tests</div><div class="rc-val">[TC-xxx]</div>
+    <div class="rc-lbl">Version / Dates</div><div class="rc-val">v1.0 &nbsp;·&nbsp; Created: [Date] &nbsp;·&nbsp; Modified: [Date]</div>
+  </div>
+</div>
+<p style="color:var(--g600);font-style:italic;font-size:12px">[ Duplicate the card above for each additional functional requirement ]</p>
+
+<!-- ─────────────────────── SECTION 4 ────────────────────────────────── -->
+<h1 class="sh" id="s4">4. Non-Functional Requirements</h1>
+<p>Non-functional requirements (NFRs) define quality attributes and constraints. Every NFR includes a measurable <strong>fit criterion</strong> (Volere) enabling objective verification. Use the ID convention from Section 1.5.</p>
+
+<!-- 4.1 Tech/Arch -->
+<h2 class="sh2" id="s4-1">4.1 Technical &amp; Architecture</h2>
+<table class="dt teal">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement (EARS)</th><th>Priority</th><th>Status</th><th>Fit Criterion / Measurement</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-TECH-001</code></td><td>The system <span class="kshall">SHALL</span> be deployed on [cloud provider] using containerised microservices.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>All services run as Docker containers orchestrated by Kubernetes; verified by deployment manifest review.</td></tr>
+    <tr><td><code>NFR-TECH-002</code></td><td>The system <span class="kshall">SHALL</span> expose a RESTful API conforming to OpenAPI Specification 3.x.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>API documentation auto-generated from spec; 100% of endpoints documented and schema-validated.</td></tr>
+    <tr><td><code>NFR-TECH-003</code></td><td>The system <span class="kshall">SHALL</span> support backwards-compatible API versioning (minimum one prior major version active).</td><td><span class="badge bmed">Med</span></td><td><span class="badge bdraft">Draft</span></td><td>Previous API version remains functional for 6 months after a new major version is released.</td></tr>
+    <tr><td><code>NFR-TECH-004</code></td><td>[Add row — e.g., database engine, event bus, caching constraints]</td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+<!-- 4.2 Observability -->
+<h2 class="sh2" id="s4-2">4.2 Observability</h2>
+<p>Observability requirements ensure the system can be monitored, debugged, and operated in production. Coverage spans structured logging, metrics, distributed tracing, and alerting.</p>
+
+<h3 class="sh3" id="s4-2-1">4.2.1 Logging</h3>
+<table class="dt indigo">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement (EARS)</th><th>Priority</th><th>Status</th><th>Fit Criterion</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-OBS-001</code></td><td>The system <span class="kshall">SHALL</span> emit structured logs in JSON format with mandatory fields: timestamp (ISO 8601), log level, service name, trace ID, span ID, user ID, and message.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Log parser rejects non-JSON entries; schema validation passes for 100% of sampled log records.</td></tr>
+    <tr><td><code>NFR-OBS-002</code></td><td>The system <span class="kshall">SHALL</span> log all authentication events (success, failure, logout) including client IP and user agent.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Audit log query returns an entry for every test authentication event.</td></tr>
+    <tr><td><code>NFR-OBS-003</code></td><td>The system <span class="kshall">SHALL</span> retain logs for ≥ [90] days in hot storage and ≥ [365] days in cold storage.</td><td><span class="badge bmed">Med</span></td><td><span class="badge bdraft">Draft</span></td><td>Retention policy verified via log management platform config and spot audit.</td></tr>
+    <tr><td><code>NFR-OBS-004</code></td><td>The system <span class="kshall">SHALL</span> support log levels DEBUG, INFO, WARN, ERROR, FATAL; default production level <span class="kshall">SHALL</span> be INFO.</td><td><span class="badge bmed">Med</span></td><td><span class="badge bdraft">Draft</span></td><td>Log level configurable at runtime without service restart; verified by config change test.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sh3" id="s4-2-2">4.2.2 Monitoring &amp; Metrics</h3>
+<table class="dt indigo">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement</th><th>Priority</th><th>Status</th><th>Fit Criterion</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-OBS-010</code></td><td>The system <span class="kshall">SHALL</span> expose application metrics in Prometheus-compatible format via a <code>/metrics</code> endpoint.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Prometheus scrapes endpoint every [30]s without error; metrics validated by schema check.</td></tr>
+    <tr><td><code>NFR-OBS-011</code></td><td>The system <span class="kshall">SHALL</span> track: request rate, error rate, P50/P95/P99 latencies, CPU, memory, disk, and active connections.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>All named metrics visible in monitoring dashboard; verified by dashboard-as-code review.</td></tr>
+    <tr><td><code>NFR-OBS-012</code></td><td>Business-level metrics (sign-up rate, conversions, DAU) <span class="kshall">SHALL</span> be captured and retained for ≥ [2] years.</td><td><span class="badge bmed">Med</span></td><td><span class="badge bdraft">Draft</span></td><td>Business metric store queryable; data available for defined retention window.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sh3" id="s4-2-3">4.2.3 Distributed Tracing</h3>
+<table class="dt indigo">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement</th><th>Priority</th><th>Status</th><th>Fit Criterion</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-OBS-020</code></td><td>The system <span class="kshall">SHALL</span> propagate W3C-compliant trace context (trace ID, span ID) across all service boundaries.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>End-to-end trace reconstructed in tracing backend for 100% of sampled cross-service requests.</td></tr>
+    <tr><td><code>NFR-OBS-021</code></td><td>Trace IDs <span class="kshall">SHALL</span> be included in all log entries and all error responses.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Log correlation verified by searching trace ID across logging and tracing platforms.</td></tr>
+    <tr><td><code>NFR-OBS-022</code></td><td>The system <span class="kshall">SHALL</span> integrate with [Jaeger / Tempo / X-Ray] and sample ≥ [10]% of requests in production.</td><td><span class="badge bmed">Med</span></td><td><span class="badge bdraft">Draft</span></td><td>Sampling rate configurable; tracing backend shows complete traces for sampled requests.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sh3" id="s4-2-4">4.2.4 Alerting</h3>
+<table class="dt indigo">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement</th><th>Priority</th><th>Status</th><th>Fit Criterion</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-OBS-030</code></td><td>The system <span class="kshall">SHALL</span> trigger a P1 alert when error rate exceeds [1]% over a [5]-minute rolling window.</td><td><span class="badge bcrit">Critical</span></td><td><span class="badge bdraft">Draft</span></td><td>Alert fires within 2 minutes of threshold breach in synthetic fault injection test.</td></tr>
+    <tr><td><code>NFR-OBS-031</code></td><td>The system <span class="kshall">SHALL</span> trigger a P2 alert when P99 latency exceeds [3]s for &gt; [5] minutes.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Alert fires as specified; verified by load test driving latency above threshold.</td></tr>
+    <tr><td><code>NFR-OBS-032</code></td><td>Alerts <span class="kshall">SHALL</span> be routed via [PagerDuty / OpsGenie] with: severity, service name, runbook link, and dashboard link.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Alert payload contains all required fields; verified by test alert in staging.</td></tr>
+    <tr><td><code>NFR-OBS-033</code></td><td>Alert rules <span class="kshall">SHALL</span> be managed as code, version-controlled, and reviewed during each release.</td><td><span class="badge bmed">Med</span></td><td><span class="badge bdraft">Draft</span></td><td>Alert rule files in repository; change review evidenced in PR history.</td></tr>
+  </tbody>
+</table>
+
+<!-- 4.3 Cybersecurity -->
+<h2 class="sh2" id="s4-3">4.3 Cybersecurity</h2>
+
+<h3 class="sh3" id="s4-3-1">4.3.1 Authentication &amp; Authorisation</h3>
+<table class="dt red">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement</th><th>Priority</th><th>Status</th><th>Fit Criterion</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-SEC-001</code></td><td>The system <span class="kshall">SHALL</span> support multi-factor authentication (MFA) for all user accounts.</td><td><span class="badge bcrit">Critical</span></td><td><span class="badge bdraft">Draft</span></td><td>Login without second factor rejected; verified by automated auth test suite.</td></tr>
+    <tr><td><code>NFR-SEC-002</code></td><td>The system <span class="kshall">SHALL</span> enforce RBAC; every endpoint <span class="kshall">SHALL</span> verify caller's role before processing.</td><td><span class="badge bcrit">Critical</span></td><td><span class="badge bdraft">Draft</span></td><td>All API endpoints with insufficient-role token return HTTP 403; verified by automated security test.</td></tr>
+    <tr><td><code>NFR-SEC-003</code></td><td>User sessions <span class="kshall">SHALL</span> expire after [30] minutes of inactivity and require re-authentication.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Request after idle period returns HTTP 401; session expiry verified by test.</td></tr>
+    <tr><td><code>NFR-SEC-004</code></td><td>Passwords <span class="kshall">SHALL</span> meet: ≥ 12 characters, mixed case, number, symbol; common passwords <span class="kshall">SHALL</span> be rejected.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Weak password registration returns HTTP 400 with policy error; verified by policy test suite.</td></tr>
+    <tr><td><code>NFR-SEC-005</code></td><td>The system <span class="kshall">SHALL</span> rate-limit authentication endpoints: max [5] failed attempts per [15] min per account.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Rate-limit triggers after 5th failed attempt; verified by penetration test.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sh3" id="s4-3-2">4.3.2 Data Protection &amp; Encryption</h3>
+<table class="dt red">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement</th><th>Priority</th><th>Status</th><th>Fit Criterion</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-SEC-010</code></td><td>All data in transit <span class="kshall">SHALL</span> be encrypted using TLS 1.2 or higher; TLS 1.0/1.1 <span class="kshall">SHALL</span> be disabled.</td><td><span class="badge bcrit">Critical</span></td><td><span class="badge bdraft">Draft</span></td><td>SSL Labs scan returns minimum grade A; TLS 1.0/1.1 connection attempts rejected.</td></tr>
+    <tr><td><code>NFR-SEC-011</code></td><td>All data at rest <span class="kshall">SHALL</span> be encrypted using AES-256; database and storage encryption <span class="kshall">SHALL</span> be enabled by default.</td><td><span class="badge bcrit">Critical</span></td><td><span class="badge bdraft">Draft</span></td><td>Encryption-at-rest confirmed via cloud provider config audit; unencrypted volumes flagged as non-compliant.</td></tr>
+    <tr><td><code>NFR-SEC-012</code></td><td>PII <span class="kshall">SHALL NOT</span> be logged in plain text; PII fields <span class="kshall">SHALL</span> be masked or tokenised in all log outputs.</td><td><span class="badge bcrit">Critical</span></td><td><span class="badge bdraft">Draft</span></td><td>Log scanning tool reports zero plain-text PII across sampled log corpus.</td></tr>
+    <tr><td><code>NFR-SEC-013</code></td><td>Secrets, API keys, and credentials <span class="kshall">SHALL</span> be stored in a secrets manager and <span class="kshall">SHALL NOT</span> be committed to source control.</td><td><span class="badge bcrit">Critical</span></td><td><span class="badge bdraft">Draft</span></td><td>Secret scanning CI check (e.g., truffleHog) passes on all commits; no secrets in repository history.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sh3" id="s4-3-3">4.3.3 Vulnerability Management</h3>
+<table class="dt red">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement</th><th>Priority</th><th>Status</th><th>Fit Criterion</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-SEC-020</code></td><td>All third-party dependencies <span class="kshall">SHALL</span> be scanned for CVEs in CI; Critical/High CVEs <span class="kshall">SHALL</span> block the build.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>CI pipeline report shows zero unmitigated Critical/High CVEs at release.</td></tr>
+    <tr><td><code>NFR-SEC-021</code></td><td>The system <span class="kshall">SHALL</span> undergo penetration testing annually and before each major release.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Pentest report provided; all Critical/High findings remediated before go-live.</td></tr>
+    <tr><td><code>NFR-SEC-022</code></td><td>Container images <span class="kshall">SHALL</span> be scanned before deployment; images with Critical CVEs <span class="kshall">SHALL NOT</span> be deployed.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Registry policy blocks deployment of Critical-CVE images; verified by policy-as-code audit.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sh3" id="s4-3-4">4.3.4 Compliance &amp; Audit</h3>
+<table class="dt red">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement</th><th>Priority</th><th>Status</th><th>Fit Criterion</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-SEC-030</code></td><td>The system <span class="kshall">SHALL</span> maintain an immutable audit log of all create, update, and delete operations on sensitive data recording: who, what, when, from where.</td><td><span class="badge bcrit">Critical</span></td><td><span class="badge bdraft">Draft</span></td><td>Audit log entries verified for all test CRUD operations; entries cannot be deleted — confirmed by access control test.</td></tr>
+    <tr><td><code>NFR-SEC-031</code></td><td>The system <span class="kshall">SHALL</span> comply with [GDPR / HIPAA / PCI DSS / SOC 2 — select applicable]; controls <span class="kshall">SHALL</span> be documented and evidenced.</td><td><span class="badge bcrit">Critical</span></td><td><span class="badge bdraft">Draft</span></td><td>Compliance assessment completed; controls mapped and evidenced prior to go-live.</td></tr>
+    <tr><td><code>NFR-SEC-032</code></td><td>The system <span class="kshall">SHALL</span> support data subject access requests (DSAR) and right to erasure within [30] calendar days.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>DSAR workflow tested end-to-end; erasure confirmed across all data stores within SLA.</td></tr>
+  </tbody>
+</table>
+
+<!-- 4.4 Performance -->
+<h2 class="sh2" id="s4-4">4.4 Performance &amp; Reliability</h2>
+<table class="dt orange">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement</th><th>Priority</th><th>Status</th><th>Fit Criterion</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-PERF-001</code></td><td>The system <span class="kshall">SHALL</span> respond to [X]% of API requests within [200]ms at P95 under normal load.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Load test at target TPS shows P95 &lt; 200ms; report retained.</td></tr>
+    <tr><td><code>NFR-PERF-002</code></td><td>The system <span class="kshall">SHALL</span> sustain [1,000] requests/second without degradation.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Load test runs at 1,000 TPS for 30 minutes; P99 remains below threshold.</td></tr>
+    <tr><td><code>NFR-PERF-003</code></td><td>RTO: the system <span class="kshall">SHALL</span> recover from a single service failure within [4] hours.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Chaos engineering test verifies automatic recovery within RTO window.</td></tr>
+    <tr><td><code>NFR-PERF-004</code></td><td>RPO: data loss on failure <span class="kshall">SHALL NOT</span> exceed [1] hour.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Backup frequency and restore test confirm RPO is met.</td></tr>
+    <tr><td><code>NFR-PERF-005</code></td><td>The system <span class="kshall">SHALL</span> achieve availability SLA of [99.9]% calculated monthly, excluding planned maintenance.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Uptime monitored and reported monthly; SLA breach triggers incident process.</td></tr>
+  </tbody>
+</table>
+
+<!-- 4.5 Scalability -->
+<h2 class="sh2" id="s4-5">4.5 Scalability &amp; Availability</h2>
+<table class="dt teal">
+  <thead><tr><th>NFR-ID</th><th>Requirement Statement</th><th>Priority</th><th>Status</th><th>Fit Criterion</th></tr></thead>
+  <tbody>
+    <tr><td><code>NFR-SCALE-001</code></td><td>The system <span class="kshall">SHALL</span> auto-scale horizontally to handle up to [10,000] concurrent users without manual intervention.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Auto-scaling test: load ramps to 10,000 concurrent users; new instances provisioned within [3] min.</td></tr>
+    <tr><td><code>NFR-SCALE-002</code></td><td>The system <span class="kshall">SHALL</span> support zero-downtime deployments using blue/green or rolling update strategy.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Deployment test under load confirms zero requests dropped during rollout.</td></tr>
+    <tr><td><code>NFR-SCALE-003</code></td><td>The system <span class="kshall">SHALL</span> be deployed across ≥ [2] availability zones to eliminate single points of failure.</td><td><span class="badge bhigh">High</span></td><td><span class="badge bdraft">Draft</span></td><td>Architecture review confirms multi-AZ deployment; AZ failover test passes.</td></tr>
+  </tbody>
+</table>
+
+<!-- ─────────────────────── SECTION 5 — USER STORIES ─────────────────── -->
+<h1 class="sh" id="s5">5. User Stories</h1>
+<p>User stories capture requirements from an end-user perspective. Cards are formatted to align directly with <strong>JIRA Story</strong> issue fields for seamless import. See Appendix C.4 for the full field mapping table and Appendix B for writing guidelines.</p>
+
+<h2 class="sh2" id="s5-1">5.1 Epic Overview</h2>
+<table class="dt purple">
+  <thead><tr><th>Epic ID</th><th>Epic Name</th><th>Goal</th><th>Stories</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td><code>EP-001</code></td><td>[Epic Title]</td><td>[Business goal this epic achieves]</td><td><code>US-001, US-002</code></td><td><span class="badge bdraft">Draft</span></td></tr>
+    <tr><td><code>EP-002</code></td><td>[Epic Title]</td><td>[Business goal this epic achieves]</td><td><code>US-003, US-004</code></td><td><span class="badge bdraft">Draft</span></td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="s5-2">5.2 User Story Cards — JIRA Aligned</h2>
+<p style="font-size:12.5px;color:var(--g600)">Each card below maps to a JIRA Story issue. Fields use JIRA's exact field names where applicable. See Appendix C.4 for the complete mapping table.</p>
+
+<!-- ── JIRA Story Card US-001 ── -->
+<div class="jc">
+  <div class="jc-topbar">
+    <span class="jc-itype">Story</span>
+    <span class="jc-key">US-001</span>
+    <span class="jc-crumbs">/ EP-001 / [Epic Title]</span>
+    <span class="jc-status todo">To Do</span>
+  </div>
+  <div class="jc-summary">[Story Title — concise, 5–10 words]</div>
+
+  <div class="jc-body">
+    <!-- Main content -->
+    <div class="jc-main">
+      <div class="jc-slabel">Description</div>
+      <div class="jc-story-block">
+        <strong>As a</strong> [type of user / persona]<br>
+        <strong>I want</strong> [goal or desired action]<br>
+        <strong>So that</strong> [business value or benefit]
+      </div>
+
+      <div class="jc-slabel">Acceptance Criteria</div>
+      <div class="bdd" style="margin-bottom:8px">
+        <div class="sc">Scenario 1 — Happy path</div>
+        <div class="gv">GIVEN  [initial context / precondition]</div>
+        <div class="wh">WHEN   [action or event performed by user or system]</div>
+        <div class="th">THEN   [expected measurable outcome]</div>
+        <div class="an">AND    [additional outcome if needed]</div>
+      </div>
+      <div class="bdd bdd-err">
+        <div class="sc">Scenario 2 — Error / edge case</div>
+        <div class="gv">GIVEN  [condition leading to error or alternative path]</div>
+        <div class="wh">WHEN   [action or triggering event]</div>
+        <div class="th">THEN   [system response, error message, or fallback behaviour]</div>
+      </div>
+
+      <div class="jc-slabel" style="margin-top:14px">Child Issues / Sub-tasks</div>
+      <table class="dt" style="margin:0;font-size:11.5px">
+        <thead><tr><th>Sub-task ID</th><th>Summary</th><th>Assignee</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><code>SUB-001</code></td><td>[Backend API implementation]</td><td>[Name]</td><td><span class="badge bdraft">To Do</span></td></tr>
+          <tr><td><code>SUB-002</code></td><td>[Frontend UI component]</td><td>[Name]</td><td><span class="badge bdraft">To Do</span></td></tr>
+          <tr><td><code>SUB-003</code></td><td>[Unit &amp; integration tests]</td><td>[Name]</td><td><span class="badge bdraft">To Do</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="jc-slabel" style="margin-top:14px">Linked Issues</div>
+      <div class="linked-issue"><span class="linked-rel">depends on</span> <code class="jc-key">FR-001</code> — [FR title]</div>
+      <div class="linked-issue"><span class="linked-rel">relates to</span> <code class="jc-key">NFR-SEC-001</code> — [NFR title]</div>
+      <div class="linked-issue"><span class="linked-rel">blocked by</span> <code class="jc-key">US-00X</code> — [blocking story]</div>
+
+      <div class="jc-slabel" style="margin-top:14px">INVEST Validation</div>
+      <div class="invest-row">
+        <span class="invest-pill pend">☐ Independent</span>
+        <span class="invest-pill pend">☐ Negotiable</span>
+        <span class="invest-pill pend">☐ Valuable</span>
+        <span class="invest-pill pend">☐ Estimable</span>
+        <span class="invest-pill pend">☐ Small</span>
+        <span class="invest-pill pend">☐ Testable</span>
+      </div>
+    </div>
+
+    <!-- JIRA Side panel -->
+    <div class="jc-side">
+      <div class="jc-slabel">Assignee</div>
+      <div class="jc-fr" style="border:none;padding:0 0 8px 0">
+        <div style="font-size:12px;color:var(--g800)">[Assignee Name]</div>
+      </div>
+
+      <div style="border-top:1px solid var(--g300);padding-top:10px">
+        <div class="jc-fr"><span class="jc-flbl">Reporter</span><span class="jc-fval">[Reporter Name]</span></div>
+        <div class="jc-fr"><span class="jc-flbl">Priority</span><span class="jc-fval"><span class="pri-med">▲</span> Medium</span></div>
+        <div class="jc-fr"><span class="jc-flbl">Story Points</span><span class="jc-fval"><span class="sp-dot">5</span></span></div>
+        <div class="jc-fr"><span class="jc-flbl">Epic Link</span><span class="jc-fval"><span class="chip epic">EP-001 · [Epic Title]</span></span></div>
+        <div class="jc-fr"><span class="jc-flbl">Sprint</span><span class="jc-fval"><span class="chip sprint">Sprint [N]</span></span></div>
+        <div class="jc-fr"><span class="jc-flbl">Fix Version/s</span><span class="jc-fval">v[X.Y.Z]</span></div>
+        <div class="jc-fr"><span class="jc-flbl">Components</span><span class="jc-fval"><span class="chip comp">[Component]</span></span></div>
+        <div class="jc-fr">
+          <span class="jc-flbl">Labels</span>
+          <span class="jc-fval">
+            <span class="chip">[label]</span>
+            <span class="chip">[label]</span>
+          </span>
+        </div>
+        <div class="jc-fr"><span class="jc-flbl">Created</span><span class="jc-fval">[Date]</span></div>
+        <div class="jc-fr"><span class="jc-flbl">Updated</span><span class="jc-fval">[Date]</span></div>
+        <div class="jc-fr"><span class="jc-flbl">Due Date</span><span class="jc-fval">[Date]</span></div>
+      </div>
+
+      <div style="border-top:1px solid var(--g300);padding-top:10px;margin-top:4px">
+        <div class="jc-slabel" style="margin-top:6px">Definition of Ready</div>
+        <ul style="list-style:none;font-size:11px">
+          <li>☐ Story written in As a/I want/So that format</li>
+          <li>☐ Acceptance criteria in BDD format</li>
+          <li>☐ INVEST criteria met</li>
+          <li>☐ Dependencies identified</li>
+          <li>☐ Story estimated</li>
+          <li>☐ Linked to ≥ 1 FR or NFR</li>
+        </ul>
+        <div class="jc-slabel" style="margin-top:10px">Definition of Done</div>
+        <ul style="list-style:none;font-size:11px">
+          <li>☐ All acceptance criteria pass</li>
+          <li>☐ Code reviewed and approved</li>
+          <li>☐ Unit tests ≥ 80% coverage</li>
+          <li>☐ No open Critical/High bugs</li>
+          <li>☐ Docs updated</li>
+          <li>☐ Traceability matrix updated</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── JIRA Story Card US-002 ── -->
+<div class="jc">
+  <div class="jc-topbar">
+    <span class="jc-itype">Story</span>
+    <span class="jc-key">US-002</span>
+    <span class="jc-crumbs">/ EP-001 / [Epic Title]</span>
+    <span class="jc-status todo">To Do</span>
+  </div>
+  <div class="jc-summary">[Story Title]</div>
+  <div class="jc-body">
+    <div class="jc-main">
+      <div class="jc-slabel">Description</div>
+      <div class="jc-story-block">
+        <strong>As a</strong> [persona]<br>
+        <strong>I want</strong> [goal]<br>
+        <strong>So that</strong> [benefit]
+      </div>
+      <div class="jc-slabel">Acceptance Criteria</div>
+      <div class="bdd">
+        <div class="sc">Scenario 1 — Happy path</div>
+        <div class="gv">GIVEN  [context]</div>
+        <div class="wh">WHEN   [action]</div>
+        <div class="th">THEN   [outcome]</div>
+      </div>
+      <div class="bdd bdd-err" style="margin-top:6px">
+        <div class="sc">Scenario 2 — Error case</div>
+        <div class="gv">GIVEN  [error condition]</div>
+        <div class="wh">WHEN   [action]</div>
+        <div class="th">THEN   [system response]</div>
+      </div>
+      <div class="jc-slabel" style="margin-top:14px">Linked Issues</div>
+      <div class="linked-issue"><span class="linked-rel">depends on</span> <code class="jc-key">FR-002</code> — [FR title]</div>
+      <div class="jc-slabel" style="margin-top:14px">INVEST Validation</div>
+      <div class="invest-row">
+        <span class="invest-pill pend">☐ Independent</span><span class="invest-pill pend">☐ Negotiable</span>
+        <span class="invest-pill pend">☐ Valuable</span><span class="invest-pill pend">☐ Estimable</span>
+        <span class="invest-pill pend">☐ Small</span><span class="invest-pill pend">☐ Testable</span>
+      </div>
+    </div>
+    <div class="jc-side">
+      <div class="jc-slabel">Assignee</div>
+      <div style="font-size:12px;color:var(--g800);padding-bottom:8px">[Assignee Name]</div>
+      <div style="border-top:1px solid var(--g300);padding-top:10px">
+        <div class="jc-fr"><span class="jc-flbl">Reporter</span><span class="jc-fval">[Name]</span></div>
+        <div class="jc-fr"><span class="jc-flbl">Priority</span><span class="jc-fval"><span class="pri-high">▲</span> High</span></div>
+        <div class="jc-fr"><span class="jc-flbl">Story Points</span><span class="jc-fval"><span class="sp-dot">3</span></span></div>
+        <div class="jc-fr"><span class="jc-flbl">Epic Link</span><span class="jc-fval"><span class="chip epic">EP-001</span></span></div>
+        <div class="jc-fr"><span class="jc-flbl">Sprint</span><span class="jc-fval"><span class="chip sprint">Sprint [N]</span></span></div>
+        <div class="jc-fr"><span class="jc-flbl">Fix Version/s</span><span class="jc-fval">v[X.Y.Z]</span></div>
+        <div class="jc-fr"><span class="jc-flbl">Components</span><span class="jc-fval"><span class="chip comp">[Component]</span></span></div>
+        <div class="jc-fr"><span class="jc-flbl">Labels</span><span class="jc-fval"><span class="chip">[label]</span></span></div>
+        <div class="jc-fr"><span class="jc-flbl">Created</span><span class="jc-fval">[Date]</span></div>
+        <div class="jc-fr"><span class="jc-flbl">Updated</span><span class="jc-fval">[Date]</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<p style="color:var(--g600);font-style:italic;font-size:12px">[ Duplicate the card above for each user story. Copy the JIRA field names exactly when importing. ]</p>
+
+<!-- ─────────────────────── SECTION 6 ────────────────────────────────── -->
+<h1 class="sh" id="s6">6. Requirements Traceability Matrix</h1>
+<p>Maps every requirement to its source, user story, design artefact, and test case(s). Target: 100% of FRs linked to ≥ 1 user story and ≥ 1 test case before a release is approved.</p>
+<table class="dt dark">
+  <thead><tr><th>Req ID</th><th>Title</th><th>User Story</th><th>Design Artefact</th><th>Test Case(s)</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td><code>FR-001</code></td><td>[Title]</td><td><code>US-001</code></td><td><code>DESIGN-001</code></td><td><code>TC-001, TC-002</code></td><td><span class="badge bdraft">Draft</span></td></tr>
+    <tr><td><code>FR-002</code></td><td>[Title]</td><td><code>US-002</code></td><td><code>DESIGN-001</code></td><td><code>TC-003</code></td><td><span class="badge bdraft">Draft</span></td></tr>
+    <tr><td><code>NFR-SEC-001</code></td><td>[Title]</td><td>—</td><td><code>DESIGN-SEC-001</code></td><td><code>TC-SEC-001</code></td><td><span class="badge bdraft">Draft</span></td></tr>
+    <tr><td><code>NFR-OBS-001</code></td><td>[Title]</td><td>—</td><td><code>DESIGN-OPS-001</code></td><td><code>TC-OPS-001</code></td><td><span class="badge bdraft">Draft</span></td></tr>
+    <tr><td><code>NFR-TECH-001</code></td><td>[Title]</td><td>—</td><td><code>DESIGN-ARCH-001</code></td><td><code>TC-ARCH-001</code></td><td><span class="badge bdraft">Draft</span></td></tr>
+  </tbody>
+</table>
+
+<!-- ─────────────────────── APPENDIX A ───────────────────────────────── -->
+<h1 class="sh" id="appA">Appendix A — Requirements Writing Guide</h1>
+
+<h2 class="sh2" id="appA-1">A.1 Language Conventions (shall / should / may)</h2>
+<table class="dt">
+  <thead><tr><th>Keyword</th><th>When to Use</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><span class="kshall">SHALL</span></td><td>Mandatory — must be implemented and verified</td><td>The system <span class="kshall">SHALL</span> encrypt all passwords using bcrypt with cost factor ≥ 12.</td></tr>
+    <tr><td><span class="kshall">SHALL NOT</span></td><td>Prohibited — must never occur</td><td>The system <span class="kshall">SHALL NOT</span> store passwords in plain text.</td></tr>
+    <tr><td><span class="kshould">SHOULD</span></td><td>Strongly recommended; deviation must be justified</td><td>The system <span class="kshould">SHOULD</span> cache API responses for up to 60 seconds.</td></tr>
+    <tr><td><span class="kmay">MAY</span></td><td>Optional — permitted but not required</td><td>The system <span class="kmay">MAY</span> support dark mode.</td></tr>
+    <tr><td>WILL</td><td>Statement of fact or intent (not a requirement)</td><td>The team will deliver this feature in Sprint 4.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="appA-2">A.2 EARS Syntax Patterns</h2>
+<p>EARS (Easy Approach to Requirements Syntax) reduces ambiguity by enforcing one of five structured natural-language patterns.</p>
+<table class="ears-table">
+  <thead><tr><th>Pattern</th><th>Keyword</th><th>Template</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Ubiquitous</strong></td><td><span class="kw">(none)</span></td><td>The [system] <span class="kshall">SHALL</span> [action].</td><td>The system <span class="kshall">SHALL</span> validate all input fields before persisting data.</td></tr>
+    <tr><td><strong>State-Driven</strong></td><td><span class="kw">WHILE</span></td><td>WHILE [precondition], the [system] <span class="kshall">SHALL</span> [action].</td><td>WHILE the user is unauthenticated, the system <span class="kshall">SHALL</span> redirect requests to the login page.</td></tr>
+    <tr><td><strong>Event-Driven</strong></td><td><span class="kw">WHEN</span></td><td>WHEN [trigger], the [system] <span class="kshall">SHALL</span> [action].</td><td>WHEN a user submits the registration form, the system <span class="kshall">SHALL</span> send a verification email.</td></tr>
+    <tr><td><strong>Optional Feature</strong></td><td><span class="kw">WHERE</span></td><td>WHERE [feature is included], the [system] <span class="kshall">SHALL</span> [action].</td><td>WHERE the premium tier is enabled, the system <span class="kshall">SHALL</span> provide advanced analytics.</td></tr>
+    <tr><td><strong>Unwanted Behaviour</strong></td><td><span class="kw">IF…THEN</span></td><td>IF [error condition], THEN the [system] <span class="kshall">SHALL</span> [response].</td><td>IF the rate limit is exceeded, THEN the system <span class="kshall">SHALL</span> return HTTP 429 with a Retry-After header.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="appA-3">A.3 Volere Fit Criteria</h2>
+<p>Every NFR must include a <strong>fit criterion</strong> — a measurable condition that defines when the requirement is satisfied.</p>
+<table class="dt">
+  <thead><tr><th>Vague (Bad)</th><th>Improved</th><th>With Fit Criterion (Best)</th></tr></thead>
+  <tbody>
+    <tr><td>"The system shall be fast."</td><td>"The system <span class="kshall">SHALL</span> respond quickly to queries."</td><td>"WHEN a user submits a search query, the system <span class="kshall">SHALL</span> return results within 500ms at P95 under 500 concurrent users."</td></tr>
+    <tr><td>"The system shall be secure."</td><td>"The system <span class="kshall">SHALL</span> protect user data."</td><td>"The system <span class="kshall">SHALL</span> pass an OWASP Top 10 penetration test with zero Critical or High findings."</td></tr>
+    <tr><td>"The UI shall be easy to use."</td><td>"The UI <span class="kshall">SHALL</span> be intuitive for non-technical users."</td><td>"95% of test participants <span class="kshall">SHALL</span> complete the core task flow within 3 minutes during usability testing."</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="appA-4">A.4 Requirements Quality Checklist</h2>
+<div class="qcheck">
+  <div class="qc-item"><div class="qc-name">✔ Correct</div><div class="qc-q">Validated with the relevant stakeholder?</div></div>
+  <div class="qc-item"><div class="qc-name">✔ Unambiguous</div><div class="qc-q">Could a developer and tester read it differently?</div></div>
+  <div class="qc-item"><div class="qc-name">✔ Complete</div><div class="qc-q">Covers normal, alternative, and error flows?</div></div>
+  <div class="qc-item"><div class="qc-name">✔ Verifiable</div><div class="qc-q">Is there a fit criterion or BDD scenario that proves it?</div></div>
+  <div class="qc-item"><div class="qc-name">✔ Consistent</div><div class="qc-q">Does it conflict with any other requirement?</div></div>
+  <div class="qc-item"><div class="qc-name">✔ Feasible</div><div class="qc-q">Confirmed implementable by the dev team?</div></div>
+  <div class="qc-item"><div class="qc-name">✔ Traceable</div><div class="qc-q">In the traceability matrix with ≥ 1 test case?</div></div>
+  <div class="qc-item"><div class="qc-name">✔ Atomic</div><div class="qc-q">Does it contain AND/OR implying two requirements?</div></div>
+</div>
+
+<!-- ─────────────────────── APPENDIX B ───────────────────────────────── -->
+<h1 class="sh" id="appB">Appendix B — User Story Writing Guide</h1>
+
+<h2 class="sh2" id="appB-1">B.1 Story Format</h2>
+<div class="ib ok">
+  <label>Standard Format</label>
+  <p>As a [type of user / persona], &nbsp; I want [goal or desired action], &nbsp; So that [business value or benefit].</p>
+</div>
+<table class="dt" style="margin-top:12px">
+  <thead><tr><th>Element</th><th>What to Write</th><th>Common Mistakes</th></tr></thead>
+  <tbody>
+    <tr><td><strong>As a [persona]</strong></td><td>Use a specific persona, not "user". Define personas in Section 2.2.</td><td>"As a user" — too vague. Specify the role.</td></tr>
+    <tr><td><strong>I want [goal]</strong></td><td>State the goal, not the implementation. What, not how.</td><td>"I want to click a button" — describes UI, not goal.</td></tr>
+    <tr><td><strong>So that [value]</strong></td><td>State business or user benefit. Answers "why this matters".</td><td>Omitting this reduces prioritisation quality.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="appB-2">B.2 INVEST Criteria</h2>
+<table class="dt">
+  <thead><tr><th>Criterion</th><th>Meaning</th><th>Test Question</th><th>If It Fails</th></tr></thead>
+  <tbody>
+    <tr><td><strong>I</strong>ndependent</td><td>Developable without depending on another story</td><td>Can this be built and released in isolation?</td><td>Reorder or decouple the backlog</td></tr>
+    <tr><td><strong>N</strong>egotiable</td><td>Details open for team discussion</td><td>Has the team discussed implementation options?</td><td>Revisit in refinement</td></tr>
+    <tr><td><strong>V</strong>aluable</td><td>Delivers clear user or business value</td><td>Who benefits, and how?</td><td>Reconsider if worth building</td></tr>
+    <tr><td><strong>E</strong>stimable</td><td>Team can estimate size/complexity</td><td>Has the team estimated this story?</td><td>Add detail or split</td></tr>
+    <tr><td><strong>S</strong>mall</td><td>Deliverable within one sprint (3–5 days)</td><td>Can one developer complete this in a sprint?</td><td>Split into smaller stories</td></tr>
+    <tr><td><strong>T</strong>estable</td><td>Objectively verifiable against acceptance criteria</td><td>Does every AC have a measurable pass/fail?</td><td>Rewrite ACs to be specific</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="appB-3">B.3 Given / When / Then (BDD)</h2>
+<table class="dt">
+  <thead><tr><th>Keyword</th><th>Purpose</th><th>Guidance</th></tr></thead>
+  <tbody>
+    <tr><td><strong>GIVEN</strong></td><td>Precondition — initial state</td><td>Describe context in enough detail to set up the test.</td></tr>
+    <tr><td><strong>WHEN</strong></td><td>Trigger — action or system event</td><td>One action per WHEN clause; use AND for multiple.</td></tr>
+    <tr><td><strong>THEN</strong></td><td>Expected outcome — observable result</td><td>Must be specific and measurable. Avoid vague outcomes.</td></tr>
+    <tr><td><strong>AND</strong></td><td>Continues GIVEN, WHEN, or THEN</td><td>Chain multiple conditions or outcomes logically.</td></tr>
+    <tr><td><strong>BUT</strong></td><td>Exception to a THEN clause</td><td>Use sparingly for genuine exceptions.</td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="appB-4">B.4 Definition of Ready &amp; Definition of Done</h2>
+<div class="dor-dod">
+  <div class="dor-box">
+    <h4>Definition of Ready (before sprint entry)</h4>
+    <ul>
+      <li>Story written in As a / I want / So that format</li>
+      <li>Acceptance criteria defined in BDD format</li>
+      <li>INVEST criteria reviewed and met</li>
+      <li>Dependencies identified and resolved</li>
+      <li>Story estimated by the team</li>
+      <li>Linked to ≥ 1 FR or NFR</li>
+    </ul>
+  </div>
+  <div class="dor-box">
+    <h4>Definition of Done (before marking complete)</h4>
+    <ul>
+      <li>All acceptance criteria pass (automated + manual)</li>
+      <li>Code reviewed and approved by ≥ 1 peer</li>
+      <li>Unit tests written; coverage threshold met</li>
+      <li>No open Critical or High defects</li>
+      <li>Documentation and API contracts updated</li>
+      <li>Traceability matrix updated</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ─────────────────────── APPENDIX C ───────────────────────────────── -->
+<h1 class="sh" id="appC">Appendix C — AI Agent Transposition Guide</h1>
+<p>This appendix defines how requirements in this document can be structured for consumption by an AI requirements-management agent, enabling automated traceability, test generation, and impact analysis.</p>
+
+<h2 class="sh2" id="appC-1">C.1 Core Principles</h2>
+<ul class="cl">
+  <li>Treat every requirement as a structured data record — not narrative prose.</li>
+  <li>Assign stable, immutable IDs. IDs must never be reused, even if a requirement is deleted.</li>
+  <li>All relationships (depends-on, traces-to, blocks, related-to) must be explicit, not implied.</li>
+  <li>Every acceptance criterion must be a discrete, testable assertion — one outcome per criterion.</li>
+  <li>Use controlled vocabulary for status, priority, and type fields (no free-text in enumerable fields).</li>
+  <li>Version every change: date, author, and reason must be recorded.</li>
+</ul>
+
+<h2 class="sh2" id="appC-2">C.2 Field Schema</h2>
+<table class="dt">
+  <thead><tr><th>Field Name</th><th>JSON Key</th><th>Type</th><th>Allowed Values / Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Requirement ID</td><td><code>id</code></td><td>String</td><td>Stable unique ID per Section 1.5. Never reused.</td></tr>
+    <tr><td>Type</td><td><code>type</code></td><td>Enum</td><td><code>functional | non-functional | constraint | assumption</code></td></tr>
+    <tr><td>NFR Category</td><td><code>nfr_category</code></td><td>Enum</td><td><code>technical | observability | security | performance | scalability | (null for FRs)</code></td></tr>
+    <tr><td>Title</td><td><code>title</code></td><td>String</td><td>Max 80 characters</td></tr>
+    <tr><td>Description</td><td><code>description</code></td><td>String</td><td>Full EARS-formatted requirement statement</td></tr>
+    <tr><td>Priority</td><td><code>priority</code></td><td>Enum</td><td><code>critical | high | medium | low</code></td></tr>
+    <tr><td>Status</td><td><code>status</code></td><td>Enum</td><td><code>draft | approved | in-development | implemented | deprecated | superseded</code></td></tr>
+    <tr><td>Acceptance Criteria</td><td><code>acceptance_criteria</code></td><td>Array&lt;Object&gt;</td><td>Each: <code>{ id, scenario, given, when, then }</code></td></tr>
+    <tr><td>Fit Criterion</td><td><code>fit_criterion</code></td><td>String</td><td>Measurable validation statement (NFRs only)</td></tr>
+    <tr><td>Related Requirements</td><td><code>related</code></td><td>Array&lt;Object&gt;</td><td>Each: <code>{ id, relationship }</code> — relationship: <code>depends-on | blocks | traces-to | related-to</code></td></tr>
+    <tr><td>Tags</td><td><code>tags</code></td><td>Array&lt;String&gt;</td><td>Controlled vocabulary — see C.4</td></tr>
+    <tr><td>Linked Test Cases</td><td><code>test_cases</code></td><td>Array&lt;String&gt;</td><td>IDs of test cases verifying this requirement</td></tr>
+    <tr><td>Version</td><td><code>version</code></td><td>String</td><td>Semantic version, e.g., <code>"1.2"</code></td></tr>
+    <tr><td>Created / Updated</td><td><code>created_at</code> / <code>updated_at</code></td><td>ISO 8601</td><td>Timestamps of creation and last modification</td></tr>
+    <tr><td>Change History</td><td><code>changelog</code></td><td>Array&lt;Object&gt;</td><td>Each: <code>{ version, date, author, summary }</code></td></tr>
+  </tbody>
+</table>
+
+<h2 class="sh2" id="appC-3">C.3 JSON Example</h2>
+<div class="cb"><span class="p">{</span>
+  <span class="k">"id"</span><span class="p">:</span> <span class="s">"FR-001"</span><span class="p">,</span>
+  <span class="k">"type"</span><span class="p">:</span> <span class="s">"functional"</span><span class="p">,</span>
+  <span class="k">"title"</span><span class="p">:</span> <span class="s">"User Authentication"</span><span class="p">,</span>
+  <span class="k">"description"</span><span class="p">:</span> <span class="s">"WHEN a user submits valid credentials, the system SHALL authenticate the user and issue a session token within 2 seconds."</span><span class="p">,</span>
+  <span class="k">"priority"</span><span class="p">:</span> <span class="s">"critical"</span><span class="p">,</span>
+  <span class="k">"status"</span><span class="p">:</span> <span class="s">"approved"</span><span class="p">,</span>
+  <span class="k">"acceptance_criteria"</span><span class="p">: [</span>
+    <span class="p">{</span>
+      <span class="k">"id"</span><span class="p">:</span> <span class="s">"AC-FR-001-1"</span><span class="p">,</span>
+      <span class="k">"scenario"</span><span class="p">:</span> <span class="s">"Happy path"</span><span class="p">,</span>
+      <span class="k">"given"</span><span class="p">:</span> <span class="s">"User is on the login page with a valid account"</span><span class="p">,</span>
+      <span class="k">"when"</span><span class="p">:</span>  <span class="s">"User submits correct email and password"</span><span class="p">,</span>
+      <span class="k">"then"</span><span class="p">:</span>  <span class="s">"System returns HTTP 200 with JWT token; user redirected to dashboard within 2s"</span>
+    <span class="p">}</span>
+  <span class="p">],</span>
+  <span class="k">"tags"</span><span class="p">: [</span><span class="s">"authentication"</span><span class="p">,</span> <span class="s">"security"</span><span class="p">,</span> <span class="s">"critical-path"</span><span class="p">],</span>
+  <span class="k">"related"</span><span class="p">: [</span>
+    <span class="p">{</span> <span class="k">"id"</span><span class="p">:</span> <span class="s">"NFR-SEC-001"</span><span class="p">,</span> <span class="k">"relationship"</span><span class="p">:</span> <span class="s">"depends-on"</span> <span class="p">}</span>
+  <span class="p">],</span>
+  <span class="k">"version"</span><span class="p">:</span> <span class="s">"1.0"</span><span class="p">,</span>
+  <span class="k">"created_at"</span><span class="p">:</span> <span class="s">"2026-01-15T09:00:00Z"</span><span class="p">,</span>
+  <span class="k">"updated_at"</span><span class="p">:</span> <span class="s">"2026-04-13T14:00:00Z"</span>
+<span class="p">}</span></div>
+
+<h2 class="sh2" id="appC-4">C.4 JIRA Field Mapping</h2>
+<p>Use this table when importing or syncing this SRS with JIRA. Fields marked <strong>Custom</strong> require a custom field in your JIRA project schema.</p>
+<table class="dt purple">
+  <thead><tr><th>SRS Field</th><th>JIRA Field</th><th>JIRA Type</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Story ID (US-xxx)</td><td>Issue Key</td><td>System</td><td>Auto-generated by JIRA; store SRS ID in a custom field or label</td></tr>
+    <tr><td>Title</td><td>Summary</td><td>Text (required)</td><td>Max 255 chars in JIRA</td></tr>
+    <tr><td>As a / I want / So that</td><td>Description</td><td>Rich text</td><td>Use Atlassian format; paste narrative directly</td></tr>
+    <tr><td>Acceptance Criteria (BDD)</td><td>Acceptance Criteria</td><td>Custom (Text)</td><td>Custom field; many teams add via Xray or Zephyr</td></tr>
+    <tr><td>Priority</td><td>Priority</td><td>System</td><td>Map: Critical→Highest, High→High, Medium→Medium, Low→Low</td></tr>
+    <tr><td>Story Points</td><td>Story Points</td><td>Number</td><td>Available in Scrum projects; use Fibonacci scale</td></tr>
+    <tr><td>Status</td><td>Status</td><td>System (workflow)</td><td>Map: Backlog→To Do, In Progress→In Progress, Done→Done</td></tr>
+    <tr><td>Epic / Feature</td><td>Epic Link</td><td>Epic Link</td><td>Link to Epic issue key; required for sprint planning</td></tr>
+    <tr><td>Sprint / Release</td><td>Sprint + Fix Version/s</td><td>System</td><td>Sprint: current active sprint; Fix Version: target release tag</td></tr>
+    <tr><td>Assigned To</td><td>Assignee</td><td>User</td><td>JIRA user account</td></tr>
+    <tr><td>Author / Creator</td><td>Reporter</td><td>User</td><td>Defaults to story creator; can be set to BA or PO</td></tr>
+    <tr><td>Components</td><td>Components</td><td>Component</td><td>Define components in project settings first</td></tr>
+    <tr><td>Tags</td><td>Labels</td><td>Label</td><td>Comma-separated; use controlled vocabulary from Appendix C</td></tr>
+    <tr><td>Related Requirements</td><td>Linked Issues</td><td>Issue Link</td><td>Relationship types: depends on / blocks / relates to / is cloned by</td></tr>
+    <tr><td>Related FRs / NFRs</td><td>Linked Issues (relates to)</td><td>Issue Link</td><td>Create corresponding FR/NFR issues in JIRA; link bidirectionally</td></tr>
+    <tr><td>Sub-tasks</td><td>Child Issues / Sub-tasks</td><td>Issue (child)</td><td>Create as sub-tasks under the story; use for frontend/backend/test split</td></tr>
+    <tr><td>Definition of Ready</td><td>Custom field or checklist</td><td>Custom (Checkbox)</td><td>Use Jira Automation or Xray checklist plugin</td></tr>
+    <tr><td>Definition of Done</td><td>Custom field or checklist</td><td>Custom (Checkbox)</td><td>Configure in project workflow conditions</td></tr>
+    <tr><td>INVEST Validation</td><td>Custom field</td><td>Custom (Labels)</td><td>Optional; useful for refinement tracking</td></tr>
+    <tr><td>Created / Updated</td><td>Created / Updated</td><td>System (date)</td><td>Auto-managed by JIRA</td></tr>
+    <tr><td>SRS Requirement ID</td><td>Custom: SRS ID</td><td>Custom (Text)</td><td>Store FR-xxx or NFR-xxx reference for bidirectional trace</td></tr>
+  </tbody>
+</table>
+
+<!-- ─────────────────────── APPENDIX D ───────────────────────────────── -->
+<h1 class="sh" id="appD">Appendix D — Glossary &amp; Acronyms</h1>
+<h2 class="sh2">D.1 Glossary</h2>
+<table class="dt">
+  <thead><tr><th>Term</th><th>Definition</th></tr></thead>
+  <tbody>
+    <tr><td>Acceptance Criterion</td><td>A specific, testable condition that a requirement or user story must meet to be considered complete.</td></tr>
+    <tr><td>BDD</td><td>Behaviour-Driven Development — requirements expressed as executable Given/When/Then scenarios.</td></tr>
+    <tr><td>EARS</td><td>Easy Approach to Requirements Syntax — five structured patterns for writing unambiguous natural-language requirements.</td></tr>
+    <tr><td>Epic</td><td>A large body of work grouping related user stories under a common business objective.</td></tr>
+    <tr><td>Fit Criterion</td><td>A measurable statement (Volere) defining the minimum acceptable performance for an NFR.</td></tr>
+    <tr><td>Functional Requirement</td><td>A requirement describing what the system must do — its observable behaviours.</td></tr>
+    <tr><td>INVEST</td><td>Criteria for evaluating user stories: Independent, Negotiable, Valuable, Estimable, Small, Testable.</td></tr>
+    <tr><td>NFR</td><td>Non-Functional Requirement — a quality attribute such as performance, security, or reliability.</td></tr>
+    <tr><td>Persona</td><td>A fictional but realistic representation of a target user, anchoring stories in real-world context.</td></tr>
+    <tr><td>Traceability Matrix</td><td>A document mapping requirements to their sources, design artefacts, test cases, and implementation status.</td></tr>
+    <tr><td>User Story</td><td>A short, plain-language description of a feature from the perspective of an end user or stakeholder.</td></tr>
+  </tbody>
+</table>
+<h2 class="sh2">D.2 Acronyms</h2>
+<table class="dt">
+  <thead><tr><th>Acronym</th><th>Expansion</th></tr></thead>
+  <tbody>
+    <tr><td>AC</td><td>Acceptance Criterion</td></tr>
+    <tr><td>API</td><td>Application Programming Interface</td></tr>
+    <tr><td>BDD</td><td>Behaviour-Driven Development</td></tr>
+    <tr><td>CVE</td><td>Common Vulnerabilities and Exposures</td></tr>
+    <tr><td>DSAR</td><td>Data Subject Access Request</td></tr>
+    <tr><td>EARS</td><td>Easy Approach to Requirements Syntax</td></tr>
+    <tr><td>GDPR</td><td>General Data Protection Regulation</td></tr>
+    <tr><td>INVEST</td><td>Independent, Negotiable, Valuable, Estimable, Small, Testable</td></tr>
+    <tr><td>JWT</td><td>JSON Web Token</td></tr>
+    <tr><td>MFA</td><td>Multi-Factor Authentication</td></tr>
+    <tr><td>NFR</td><td>Non-Functional Requirement</td></tr>
+    <tr><td>OWASP</td><td>Open Web Application Security Project</td></tr>
+    <tr><td>PII</td><td>Personally Identifiable Information</td></tr>
+    <tr><td>RBAC</td><td>Role-Based Access Control</td></tr>
+    <tr><td>RPO</td><td>Recovery Point Objective</td></tr>
+    <tr><td>RTO</td><td>Recovery Time Objective</td></tr>
+    <tr><td>SLA</td><td>Service Level Agreement</td></tr>
+    <tr><td>SRS</td><td>Software Requirements Specification</td></tr>
+    <tr><td>TLS</td><td>Transport Layer Security</td></tr>
+    <tr><td>UAT</td><td>User Acceptance Testing</td></tr>
+  </tbody>
+</table>
+
+  </main>
+</div>
+
+<footer class="footer">
+  SRS Template &nbsp;·&nbsp; [Project Name] &nbsp;·&nbsp; [Document ID] &nbsp;·&nbsp; Confidential — Internal Use Only &nbsp;·&nbsp; v0.1 Draft
+</footer>
+
+<script>
+// Active TOC highlighting
+const tocLinks = document.querySelectorAll('.toc a[href^="#"]');
+const sections = Array.from(tocLinks).map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+function setActive() {
+  const scrollY = window.scrollY + 80;
+  let current = sections[0];
+  for (const s of sections) {
+    if (s.offsetTop <= scrollY) current = s;
+  }
+  tocLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current.id);
+  });
+}
+
+window.addEventListener('scroll', setActive, { passive: true });
+setActive();
+
+// Smooth scroll
+document.querySelectorAll('.toc a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
