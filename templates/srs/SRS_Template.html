@@ -151,6 +151,33 @@ p{margin-bottom:10px;line-height:1.7;font-size:13.5px}
 .invest-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;font-size:10.5px;background:var(--g100);border:1px solid var(--g300)}
 .invest-pill.ok{background:var(--lg);border-color:#86EFAC;color:#166534}
 .invest-pill.pend{background:var(--lo);border-color:#FCD34D;color:#7A5C00}
+/* ── Epic cards ── */
+.ec{border:1px solid var(--g300);border-radius:var(--r);overflow:hidden;margin:22px 0;box-shadow:var(--shm);background:#fff}
+.ec-topbar{background:var(--purple);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:10px}
+.ec-badge{background:rgba(255,255,255,.22);font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:2px 8px;border-radius:3px}
+.ec-key{font-family:'Courier New',monospace;font-weight:700;font-size:13px;background:rgba(255,255,255,.22);padding:2px 9px;border-radius:4px}
+.ec-title{font-size:14px;font-weight:700;flex:1}
+.ec-status{margin-left:auto;padding:3px 10px;border-radius:3px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.ec-status.todo{background:var(--g200);color:var(--g700)}
+.ec-status.prog{background:#DEEBFF;color:#0747A6}
+.ec-status.done{background:var(--lg);color:var(--green)}
+.ec-hypo{padding:14px 20px 12px;border-bottom:1px solid var(--g200);font-size:13px;line-height:1.75;background:#FAFAFF}
+.ec-hypo .hy-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--purple);margin-bottom:5px}
+.ec-hypo .hy-text{color:var(--g800)}
+.ec-hypo .hy-signal{margin-top:8px;padding:8px 12px;background:var(--lp);border-left:3px solid var(--purple);border-radius:0 4px 4px 0;font-size:12px;color:var(--g700)}
+.ec-body{display:grid;grid-template-columns:1fr 270px}
+.ec-main{padding:14px 20px;border-right:1px solid var(--g200)}
+.ec-side{padding:14px 14px;background:var(--g100)}
+.ec-slabel{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--g600);margin:14px 0 6px}
+.ec-slabel:first-child{margin-top:0}
+.ec-metric{display:flex;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--g200);font-size:12px;gap:8px}
+.ec-metric:last-child{border-bottom:none}
+.ec-mlbl{font-weight:700;color:var(--purple);font-size:11px;min-width:160px;padding-top:1px}
+.ec-mval{color:var(--g800);flex:1;font-size:11.5px}
+.ec-fr{display:flex;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--g200);font-size:12px;gap:6px}
+.ec-fr:last-child{border-bottom:none}
+.ec-flbl{font-weight:600;color:var(--g600);font-size:11px;min-width:105px;padding-top:1px}
+.ec-fval{color:var(--g800);flex:1;font-size:11.5px;text-align:right}
 .dor-dod{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
 .dor-box{background:#fff;border:1px solid var(--g300);border-radius:var(--r);padding:12px 14px}
 .dor-box h4{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--g600);margin-bottom:8px}
@@ -719,13 +746,274 @@ ul.cl li,ol.cl li{margin-bottom:5px;font-size:13px;line-height:1.6}
 <p>User stories capture requirements from an end-user perspective. Cards are formatted to align directly with <strong>JIRA Story</strong> issue fields for seamless import. See Appendix C.4 for the full field mapping table and Appendix B for writing guidelines.</p>
 
 <h2 class="sh2" id="s5-1">5.1 Epic Overview</h2>
-<table class="dt purple">
-  <thead><tr><th>Epic ID</th><th>Epic Name</th><th>Goal</th><th>Stories</th><th>Status</th></tr></thead>
+<p>Epics are large bodies of work decomposed into features and user stories. Each epic is written using the <strong>SAFe Hypothesis Statement</strong> format — we believe / for whom / will achieve / we will know when — enabling data-driven go/no-go decisions at PI reviews.</p>
+
+<table class="dt purple" style="margin-bottom:22px">
+  <thead><tr><th>Epic ID</th><th>Epic Name</th><th>Business Goal</th><th>FRs</th><th>Stories</th><th>Priority</th><th>Status</th></tr></thead>
   <tbody>
-    <tr><td><code>EP-001</code></td><td>[Epic Title]</td><td>[Business goal this epic achieves]</td><td><code>US-001, US-002</code></td><td><span class="badge bdraft">Draft</span></td></tr>
-    <tr><td><code>EP-002</code></td><td>[Epic Title]</td><td>[Business goal this epic achieves]</td><td><code>US-003, US-004</code></td><td><span class="badge bdraft">Draft</span></td></tr>
+    <tr>
+      <td><code>EP-001</code></td>
+      <td><strong>User Identity &amp; Account Management</strong></td>
+      <td>Enable users to self-manage their profile data; ensure GDPR Art. 16 compliance; reduce profile-related support tickets by 40%</td>
+      <td><code>FR-001</code></td>
+      <td><code>US-101, US-102, US-103</code></td>
+      <td><span class="badge bhigh">High</span></td>
+      <td><span class="badge" style="background:#0D6EFD;color:#fff;border-radius:3px;padding:2px 7px;font-size:10.5px">In Progress</span></td>
+    </tr>
+    <tr>
+      <td><code>EP-002</code></td>
+      <td><strong>Product Catalogue &amp; Inventory Management</strong></td>
+      <td>Give merchandising teams self-service control over the product catalogue; eliminate engineering bottleneck for listing updates; ensure real-time consistency via domain events</td>
+      <td><code>FR-002</code></td>
+      <td><code>US-201, US-202, US-203, US-204</code></td>
+      <td><span class="badge bhigh">High</span></td>
+      <td><span class="badge bdraft">Draft</span></td>
+    </tr>
   </tbody>
 </table>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- EPIC-001 Card -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="ec">
+  <div class="ec-topbar">
+    <span class="ec-badge">Epic</span>
+    <span class="ec-key">EP-001</span>
+    <span class="ec-title">User Identity &amp; Account Management</span>
+    <span class="ec-status prog">In Progress</span>
+  </div>
+
+  <!-- Hypothesis Statement -->
+  <div class="ec-hypo">
+    <div class="hy-lbl">Epic Hypothesis Statement (SAFe)</div>
+    <div class="hy-text">
+      <strong>We believe that</strong> providing users with real-time self-service control over their own profile data (display name, contact details, preferences, and notification settings)
+      <strong>for</strong> registered platform users who currently rely on support tickets or admin intervention to update their information
+      <strong>will achieve</strong> a 40% reduction in profile-related support tickets, full GDPR Art. 16 compliance (right to rectification), and improved user trust measured by NPS uplift.
+    </div>
+    <div class="hy-signal">
+      <strong>We will know we have succeeded when</strong> the monthly profile-update support ticket volume drops below 5% of total tickets, 100% of profile change requests complete within 300 ms (p95), and an audit log entry is verifiably created for every field change within 60 days of go-live.
+    </div>
+  </div>
+
+  <div class="ec-body">
+    <!-- Left: main detail -->
+    <div class="ec-main">
+
+      <div class="ec-slabel">Business Value &amp; Rationale</div>
+      <p style="font-size:12.5px;margin-bottom:10px">Currently, users must raise a support ticket or contact an administrator to correct their display name, phone number, preferred language, or notification settings. This creates a 2–5 business-day delay, accounts for approximately 18% of Tier-1 support volume, and introduces GDPR Art. 16 compliance risk. Delivering self-service profile management eliminates this bottleneck and shifts ownership of personal data back to the data subject as required by GDPR.</p>
+
+      <div class="ec-slabel">Success Metrics / KPIs</div>
+      <div class="ec-metric"><span class="ec-mlbl">Support ticket reduction</span><span class="ec-mval">Profile-related tickets &lt; 5% of total monthly Tier-1 volume (baseline: 18%)</span></div>
+      <div class="ec-metric"><span class="ec-mlbl">API response time</span><span class="ec-mval">Profile update p95 latency &lt; 300 ms under nominal load (see NFR-PERF-002)</span></div>
+      <div class="ec-metric"><span class="ec-mlbl">Audit trail completeness</span><span class="ec-mval">100% of profile field changes produce a verifiable audit log entry (GDPR Art. 17)</span></div>
+      <div class="ec-metric"><span class="ec-mlbl">Data accuracy</span><span class="ec-mval">Invalid profile data (wrong phone format, malformed email) drops to &lt; 0.5% of records within 90 days</span></div>
+      <div class="ec-metric"><span class="ec-mlbl">User satisfaction</span><span class="ec-mval">NPS score for account management feature ≥ 45 (measured via in-app survey, 30 days post-launch)</span></div>
+
+      <div class="ec-slabel">In Scope — Features</div>
+      <ul style="font-size:12.5px;padding-left:18px;line-height:2">
+        <li>Self-service profile update (display name, phone, date of birth, preferred language, notification preferences) — <code>FR-001</code> / <code>US-101</code></li>
+        <li>Field-level validation with structured error responses (E.164, ISO 8601, BCP 47)</li>
+        <li>Optimistic concurrency control (version field) to prevent silent overwrites</li>
+        <li>Immutable audit log with PII masking (GDPR Art. 16 / Art. 17)</li>
+        <li>Admin-on-behalf-of-user update path with separate audit attribution — <code>US-102</code></li>
+        <li>User preference management (notification channels, language, time zone) — <code>US-103</code></li>
+      </ul>
+
+      <div class="ec-slabel">Out of Scope</div>
+      <ul style="font-size:12.5px;padding-left:18px;line-height:2;color:var(--g600)">
+        <li>Email address changes (handled by dedicated identity-verification flow — EP-003)</li>
+        <li>Password changes (handled by Authentication epic — EP-004)</li>
+        <li>Profile photo / avatar upload (deferred to EP-005)</li>
+        <li>Two-factor authentication enrolment / management (EP-004)</li>
+      </ul>
+
+      <div class="ec-slabel">Linked Requirements</div>
+      <div style="font-size:12px;line-height:2">
+        <span class="chip">FR-001</span> Update User Profile &nbsp;
+        <span class="chip">NFR-SEC-005</span> Authorisation &nbsp;
+        <span class="chip">NFR-SEC-006</span> PII masking &nbsp;
+        <span class="chip">NFR-PERF-002</span> Write latency &lt;300ms &nbsp;
+        <span class="chip">NFR-OBS-001</span> Structured logging &nbsp;
+        <span class="chip">US-101</span> <span class="chip">US-102</span> <span class="chip">US-103</span>
+      </div>
+
+      <div class="ec-slabel">Definition of Done (Epic Level)</div>
+      <ul style="font-size:12px;padding-left:18px;line-height:2">
+        <li>All in-scope user stories reach <strong>Done</strong> state (DoD verified per story card)</li>
+        <li>Acceptance tests in RTM pass for FR-001 and all linked NFRs</li>
+        <li>Security review sign-off on PII masking and audit log implementation</li>
+        <li>GDPR Art. 16 compliance confirmed by DPO</li>
+        <li>Success metrics baseline established in production monitoring dashboard</li>
+        <li>30-day post-launch NPS survey configured and active</li>
+      </ul>
+    </div>
+
+    <!-- Right: metadata panel -->
+    <div class="ec-side">
+      <div class="ec-slabel">Epic Details</div>
+      <div class="ec-fr"><span class="ec-flbl">Epic Owner</span><span class="ec-fval">[Name, Title]</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Business Sponsor</span><span class="ec-fval">[Name, Title]</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Priority</span><span class="ec-fval"><span class="badge bhigh">High</span></span></div>
+      <div class="ec-fr"><span class="ec-flbl">T-Shirt Size</span><span class="ec-fval">L (3–4 sprints)</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Target PI / Sprint</span><span class="ec-fval">PI-3 · Sprints 1–4</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Programme</span><span class="ec-fval">User Experience ART</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Portfolio Epic</span><span class="ec-fval"><code>PE-012</code> — Identity Platform</span></div>
+
+      <div class="ec-slabel">Stories</div>
+      <div class="ec-fr"><span class="ec-flbl">Planned</span><span class="ec-fval">3 stories · 18 pts</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Completed</span><span class="ec-fval">1 story · 5 pts</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Remaining</span><span class="ec-fval">2 stories · 13 pts</span></div>
+      <div style="background:var(--g200);border-radius:4px;height:6px;margin:6px 0 10px;overflow:hidden">
+        <div style="background:var(--purple);width:28%;height:100%;border-radius:4px"></div>
+      </div>
+
+      <div class="ec-slabel">Risks</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--g700)">
+        <strong style="color:var(--red)">Medium —</strong> GDPR audit log scope may expand if DPO requests additional PII fields to be tracked, increasing story-point estimate.<br><br>
+        <strong style="color:var(--orange)">Low —</strong> Optimistic lock conflict rate under high concurrency may require UI guidance for end users.
+      </div>
+
+      <div class="ec-slabel">Dependencies</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--g700)">
+        Requires <strong>users</strong> table to have <code>version</code> column added (DB migration DEP-004).<br><br>
+        Requires <strong>user_audit_log</strong> table provisioned (infra DEP-005).
+      </div>
+
+      <div class="ec-slabel">Links</div>
+      <div style="font-size:11.5px;line-height:1.9">
+        <a href="#" style="color:var(--purple)">JIRA Epic: EP-001 ↗</a><br>
+        <a href="#s3-2" style="color:var(--purple)">FR-001 card ↗</a><br>
+        <a href="#s5-2" style="color:var(--purple)">User Stories ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- EPIC-002 Card -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="ec">
+  <div class="ec-topbar">
+    <span class="ec-badge">Epic</span>
+    <span class="ec-key">EP-002</span>
+    <span class="ec-title">Product Catalogue &amp; Inventory Management</span>
+    <span class="ec-status todo">Draft</span>
+  </div>
+
+  <!-- Hypothesis Statement -->
+  <div class="ec-hypo">
+    <div class="hy-lbl">Epic Hypothesis Statement (SAFe)</div>
+    <div class="hy-text">
+      <strong>We believe that</strong> delivering a self-service product catalogue management system with real-time cache invalidation and domain-event publishing
+      <strong>for</strong> the merchandising team who currently raises engineering tickets to create or update product listings (avg. 3-day lead time per change)
+      <strong>will achieve</strong> full self-service control of the product catalogue, a 60% reduction in time-to-market for new product listings, and consistent catalogue state across all consuming services within 30 seconds of any update.
+    </div>
+    <div class="hy-signal">
+      <strong>We will know we have succeeded when</strong> zero product listing changes require engineering intervention for 30 consecutive days post-launch, new product listings go live within 5 minutes of admin submission, and all downstream services reflect catalogue updates within 30 seconds via Kafka consumption (verified by integration test suite).
+    </div>
+  </div>
+
+  <div class="ec-body">
+    <!-- Left: main detail -->
+    <div class="ec-main">
+
+      <div class="ec-slabel">Business Value &amp; Rationale</div>
+      <p style="font-size:12.5px;margin-bottom:10px">The current product listing process requires a developer to manually insert or update records in the production database, with an average lead time of 3 business days per change and a risk of human error under time pressure. This bottleneck prevents the merchandising team from reacting to pricing changes, stock events, or promotional campaigns in real time. A self-service catalogue management API with validation guardrails, SKU uniqueness enforcement, cache invalidation, and Kafka-based domain events will unblock the team, reduce engineering toil, and ensure all downstream systems (search index, recommendation engine, pricing service) receive timely updates automatically.</p>
+
+      <div class="ec-slabel">Success Metrics / KPIs</div>
+      <div class="ec-metric"><span class="ec-mlbl">Engineering tickets eliminated</span><span class="ec-mval">0 catalogue update tickets raised to engineering team for 30 consecutive days after go-live</span></div>
+      <div class="ec-metric"><span class="ec-mlbl">Time-to-market</span><span class="ec-mval">New product listing live within 5 minutes of admin submission (end-to-end, incl. downstream propagation)</span></div>
+      <div class="ec-metric"><span class="ec-mlbl">Cache consistency</span><span class="ec-mval">All catalogue cache entries invalidated within 30 seconds of a product update (see NFR-PERF-002)</span></div>
+      <div class="ec-metric"><span class="ec-mlbl">API write latency</span><span class="ec-mval">Create / update p95 latency &lt; 400 ms under load (see NFR-PERF-002)</span></div>
+      <div class="ec-metric"><span class="ec-mlbl">Event delivery reliability</span><span class="ec-mval">product.updated Kafka event delivered with at-least-once guarantee; consumer lag &lt; 5 s under nominal load</span></div>
+      <div class="ec-metric"><span class="ec-mlbl">Data quality</span><span class="ec-mval">SKU conflict rate &lt; 0.1% of create requests (validation enforcement); zero orphaned category references</span></div>
+
+      <div class="ec-slabel">In Scope — Features</div>
+      <ul style="font-size:12.5px;padding-left:18px;line-height:2">
+        <li>Create and full-update product catalogue entries with field validation — <code>FR-002</code> / <code>US-201</code></li>
+        <li>SKU uniqueness enforcement with conflict response (HTTP 409 + conflicting ID) — <code>US-202</code></li>
+        <li>Category referential integrity validation — <code>US-202</code></li>
+        <li>Product status lifecycle management (Draft → Active → Archived) — <code>US-203</code></li>
+        <li>Redis cache invalidation on every write (product-level + category-list keys) — <code>FR-002</code></li>
+        <li><code>product.updated</code> domain event published to Kafka <code>catalogue-events</code> topic — <code>US-204</code></li>
+        <li>Bulk import endpoint (CSV upload, max 500 records per batch) — <code>US-205</code></li>
+      </ul>
+
+      <div class="ec-slabel">Out of Scope</div>
+      <ul style="font-size:12.5px;padding-left:18px;line-height:2;color:var(--g600)">
+        <li>Real-time stock / inventory level management (handled by Inventory Service — EP-007)</li>
+        <li>Pricing rules engine and promotional discounts (Pricing epic — EP-008)</li>
+        <li>Product image upload and CDN management (Media epic — EP-009)</li>
+        <li>Customer-facing product search and filtering (Search epic — EP-010)</li>
+        <li>Multi-locale / multi-currency catalogue (Phase 2 — EP-011)</li>
+      </ul>
+
+      <div class="ec-slabel">Linked Requirements</div>
+      <div style="font-size:12px;line-height:2">
+        <span class="chip">FR-002</span> Manage Product Entry &nbsp;
+        <span class="chip">NFR-TECH-002</span> OpenAPI spec &nbsp;
+        <span class="chip">NFR-TECH-003</span> API versioning &nbsp;
+        <span class="chip">NFR-PERF-002</span> Write latency &lt;400ms &nbsp;
+        <span class="chip">NFR-OBS-001</span> Structured logging &nbsp;
+        <span class="chip">NFR-SEC-005</span> Authorisation &nbsp;
+        <span class="chip">US-201</span> <span class="chip">US-202</span> <span class="chip">US-203</span> <span class="chip">US-204</span>
+      </div>
+
+      <div class="ec-slabel">Definition of Done (Epic Level)</div>
+      <ul style="font-size:12px;padding-left:18px;line-height:2">
+        <li>All in-scope user stories reach <strong>Done</strong> state (DoD verified per story card)</li>
+        <li>Acceptance tests pass for FR-002 including SKU conflict, validation, and archived-status guard scenarios</li>
+        <li><code>product.updated</code> Kafka event consumed and verified by search-index and recommendation-engine integration tests</li>
+        <li>Redis cache invalidation verified under load test (no stale reads after 30 s)</li>
+        <li>OpenAPI spec published and validated; breaking-change policy enforced</li>
+        <li>Merchandising team training completed; runbook published</li>
+        <li>30-day success metrics baseline captured in monitoring dashboard</li>
+      </ul>
+    </div>
+
+    <!-- Right: metadata panel -->
+    <div class="ec-side">
+      <div class="ec-slabel">Epic Details</div>
+      <div class="ec-fr"><span class="ec-flbl">Epic Owner</span><span class="ec-fval">[Name, Title]</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Business Sponsor</span><span class="ec-fval">Head of Merchandising</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Priority</span><span class="ec-fval"><span class="badge bhigh">High</span></span></div>
+      <div class="ec-fr"><span class="ec-flbl">T-Shirt Size</span><span class="ec-fval">XL (4–6 sprints)</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Target PI / Sprint</span><span class="ec-fval">PI-3 · Sprints 3–8</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Programme</span><span class="ec-fval">Platform &amp; Data ART</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Portfolio Epic</span><span class="ec-fval"><code>PE-015</code> — Commerce Platform</span></div>
+
+      <div class="ec-slabel">Stories</div>
+      <div class="ec-fr"><span class="ec-flbl">Planned</span><span class="ec-fval">5 stories · 34 pts</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Completed</span><span class="ec-fval">0 stories · 0 pts</span></div>
+      <div class="ec-fr"><span class="ec-flbl">Remaining</span><span class="ec-fval">5 stories · 34 pts</span></div>
+      <div style="background:var(--g200);border-radius:4px;height:6px;margin:6px 0 10px;overflow:hidden">
+        <div style="background:var(--purple);width:0%;height:100%;border-radius:4px"></div>
+      </div>
+
+      <div class="ec-slabel">Risks</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--g700)">
+        <strong style="color:var(--red)">High —</strong> Kafka consumer lag under high catalogue write throughput (Black Friday); requires load testing in PI-3 Sprint 6.<br><br>
+        <strong style="color:var(--orange)">Medium —</strong> Redis cache invalidation pattern complexity may increase if multiple cache layers exist (CDN + app-level).<br><br>
+        <strong style="color:var(--green)">Low —</strong> Bulk import (US-205) may be deprioritised to PI-4 if sprint capacity is constrained.
+      </div>
+
+      <div class="ec-slabel">Dependencies</div>
+      <div style="font-size:11.5px;line-height:1.7;color:var(--g700)">
+        Requires <strong>Kafka</strong> <code>catalogue-events</code> topic provisioned by Platform team (DEP-006).<br><br>
+        Requires <strong>Redis</strong> cluster available and keying convention agreed with Search team (DEP-007).<br><br>
+        Blocked by <strong>categories</strong> table seeded with initial taxonomy (DEP-008).
+      </div>
+
+      <div class="ec-slabel">Links</div>
+      <div style="font-size:11.5px;line-height:1.9">
+        <a href="#" style="color:var(--purple)">JIRA Epic: EP-002 ↗</a><br>
+        <a href="#s3-2" style="color:var(--purple)">FR-002 card ↗</a><br>
+        <a href="#s5-2" style="color:var(--purple)">User Stories ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
 
 <h2 class="sh2" id="s5-2">5.2 User Story Cards — JIRA Aligned</h2>
 <p style="font-size:12.5px;color:var(--g600)">Each card below maps to a JIRA Story issue. Fields use JIRA's exact field names where applicable. See Appendix C.4 for the complete mapping table.</p>

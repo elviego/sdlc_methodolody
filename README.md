@@ -143,7 +143,7 @@ The SRS defines the complete requirements baseline for the system. It conforms t
 | 2 | System Overview | System context, high-level architecture, system interfaces, user personas, operating environment |
 | 3 | Functional Requirements | FR cards (one per requirement): EARS statement, priority, status, primary flow, acceptance criteria in BDD (Given/When/Then) |
 | 4 | Non-Functional Requirements | Colour-coded NFR tables by category: 4.1 Technical/Architecture (TEAL), 4.2 Observability (INDIGO), 4.3 Cybersecurity (RED), 4.4 Performance (ORANGE), 4.5 Availability & Resilience (TEAL) |
-| 5 | User Stories | JIRA-aligned story cards: two-column layout (main 60% + details panel 40%), BDD acceptance criteria (green happy path / red error case), sub-tasks table, INVEST validation grid, DoR/DoD checklists, linked issues |
+| 5 | User Stories | Epic overview table + **Epic cards** (SAFe Hypothesis Statement, success metrics/KPIs, in/out scope, risk panel, progress bar, dependency list); JIRA-aligned story cards: two-column layout (main 60% + details panel 40%), BDD acceptance criteria (green happy path / red error case), sub-tasks table, INVEST validation grid, DoR/DoD checklists, linked issues |
 | 6 | Requirements Validation | Validation strategy, review process, traceability matrix structure |
 | A | Appendix A | How to write requirements: EARS syntax patterns with examples (Ubiquitous, Event-Driven, State-Driven, Optional Feature, Unwanted Behaviour) |
 | B | Appendix B | How to write acceptance criteria: BDD/Given-When-Then guide with examples |
@@ -155,6 +155,7 @@ The SRS defines the complete requirements baseline for the system. It conforms t
 - **EARS syntax**: All functional requirements written in one of five EARS patterns for unambiguity
 - **BDD acceptance criteria**: Every FR and user story has Given/When/Then scenarios (happy path + error case)
 - **Volere Fit Criteria**: NFRs include a measurable fit criterion column — no vague quality statements
+- **Epic cards (SAFe-aligned)**: Each epic includes a Hypothesis Statement ("We believe / for whom / will achieve / we will know when"), measurable KPIs, in/out-of-scope feature lists, risk panel, story progress bar, dependency register, and Definition of Done at the epic level
 - **JIRA-aligned user stories**: Story cards map 1:1 to JIRA fields (Summary, Description, Acceptance Criteria, Story Points, Epic Link, Sprint, Fix Version/s, Components, Labels, Linked Issues, Sub-tasks, DoR, DoD)
 - **INVEST validation**: Each story card includes a 6-cell INVEST grid for story quality verification
 - **AI-agent ready**: Appendix C.4 maps every SRS field to its JIRA counterpart and includes a structured JSON schema for agent processing
@@ -221,10 +222,54 @@ Examples:
   ACME-LLD-ANALYTICS-v1.0     Low-Level Design
 ```
 
+### Backlog Hierarchy
+
+Requirements are structured in a four-level hierarchy, from strategic portfolio down to task-level work items:
+
+```
+Portfolio Epic  (PE-NNN)   — Strategic investment; spans multiple ARTs / programmes
+       │
+       ▼
+    Epic  (EP-NNN)          — Large feature body; owns a SAFe Hypothesis Statement & KPIs
+       │
+       ▼
+  Feature  (FEAT-NNN)       — Deliverable capability within a PI / programme increment
+       │
+       ▼
+ User Story  (US-NNN)       — JIRA Story card; INVEST-valid; BDD acceptance criteria
+       │
+       ▼
+   Sub-task  (SUB-NNN)      — Backend / frontend / test implementation tasks
+
+Functional & Non-Functional Requirements sit alongside this hierarchy and are traced via the RTM:
+
+  FR-NNN  ──► implements ──►  Epic / Feature
+  NFR-NNN ──► constrains ──►  Epic / User Story
+```
+
+### Epic Examples (SRS Section 5.1)
+
+| Epic ID | Title | Hypothesis Goal | FRs | Stories |
+|---------|-------|-----------------|-----|---------|
+| `EP-001` | User Identity & Account Management | Reduce profile support tickets by 40%; achieve GDPR Art. 16 compliance | `FR-001` | `US-101–103` |
+| `EP-002` | Product Catalogue & Inventory Management | Eliminate engineering bottleneck for catalogue updates; 60% time-to-market reduction | `FR-002` | `US-201–205` |
+
+Each Epic card in the HTML includes:
+- **SAFe Hypothesis Statement** — We believe / for whom / will achieve / we will know when
+- **Success Metrics / KPIs** — measurable targets tied to NFRs
+- **In/out scope** — feature list with US/FR cross-references and explicit exclusions
+- **Story progress bar** — planned vs. completed points
+- **Risk panel** — per-epic risks with severity colour coding
+- **Dependency register** — infra, cross-team, and data dependencies
+- **Definition of Done** — epic-level acceptance gate
+
 ### Requirement IDs (within SRS)
 
 | Type | Format | Example |
 |------|--------|---------|
+| Portfolio Epic | `PE-[NNN]` | `PE-012` |
+| Epic | `EP-[NNN]` | `EP-001` |
+| Feature | `FEAT-[NNN]` | `FEAT-007` |
 | Functional Requirement | `FR-[NNN]` | `FR-001` |
 | NFR — Technical/Architecture | `NFR-TECH-[NNN]` | `NFR-TECH-003` |
 | NFR — Observability | `NFR-OBS-[NNN]` | `NFR-OBS-001` |
@@ -232,6 +277,7 @@ Examples:
 | NFR — Performance | `NFR-PERF-[NNN]` | `NFR-PERF-002` |
 | NFR — Availability | `NFR-AVAIL-[NNN]` | `NFR-AVAIL-001` |
 | User Story | `US-[NNN]` | `US-101` |
+| Sub-task | `SUB-[NNN]` | `SUB-003` |
 | Charter Objective | `OBJ-[NNN]` | `OBJ-001` |
 | Milestone | `MS-[NNN]` | `MS-003` |
 | Risk | `RISK-[NNN]` | `RISK-004` |
